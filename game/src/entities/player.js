@@ -108,8 +108,12 @@ B2031.Player = {
   },
 
   // Big bold-outline survivor: amber jacket, helmet, crowbar toward the aim.
+  // v1.1: drawn 1.4x around the player centre (QA B2 — ~48 px was too
+  // small at contact-sheet size). Collision / speed are unchanged.
   draw: function (g, st, time) {
     const p = st.player;
+    g.save();
+    g.translateCanvas(p.x, p.y); g.scaleCanvas(1.4, 1.4); g.translateCanvas(-p.x, -p.y);
     const walk = p.moving ? Math.sin(time * 11) * 4 : 0;
     // Shadow.
     g.fillStyle(0x000000, 0.35);
@@ -149,5 +153,6 @@ B2031.Player = {
       g.fillStyle(0xffd166, 0.8 + 0.2 * Math.sin(time * 6));
       g.fillCircle(p.x - 20, p.y - 10, 4);
     }
+    g.restore();
   },
 };

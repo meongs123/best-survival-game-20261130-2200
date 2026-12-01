@@ -17,6 +17,7 @@ B2031.HUD = {
     };
     t.clock = mk(640, 10, 22, '#ffffff', 'center');
     t.gridLoad = mk(640, 36, 13, '#2ec4b6', 'center');
+    t.rescue = mk(640, 84, 12, '#2ec4b6', 'center'); // R4: Rescue % on the HUD
     t.resLabels = [];
     t.resValues = [];
     for (let i = 0; i < 6; i++) {
@@ -64,8 +65,15 @@ B2031.HUD = {
     }
     // Clock + grid load.
     texts.clock.setText(B2031.Clock.phaseLabel(st));
-    const load = Math.round(100 - st.res.battery);
-    texts.gridLoad.setText('GRID LOAD ' + load + '% · BATTERY ' + Math.ceil(st.res.battery) + '%');
+    texts.gridLoad.setText('GRID LOAD ' + this._gridLoad(st) + '% · BATTERY ' + Math.ceil(st.res.battery) + '%');
+    // Rescue progress on the HUD (v1.1 R4): visible whenever a beacon
+    // exists or any rescue % has been earned — never hidden in state only.
+    const beacon = st.buildings.some(function (b) { return b.kind === 'beacon'; });
+    if (st.stats.rescue > 0 || beacon) {
+      texts.rescue.setText('RESCUE ' + st.stats.rescue + '% · ' + (st.flags.beaconActive ? 'SIGNAL HOLDING — SURVIVE TO DAY 5' : 'BEACON BUILT — HOLD E AT THE BEACON TO TRANSMIT'));
+    } else {
+      texts.rescue.setText('');
+    }
     // Objective banner under the clock.
     texts.objective.setText(this._objective(st));
     // Context prompt above the inventory.
@@ -125,7 +133,27 @@ B2031.HUD = {
     }
   },
 
+  // v1.1 R9: GRID LOAD is a real metric now — the draw of everything that
+  // is actually consuming power right now (turrets 25 each, transmitting
+  // beacon 30, flashlight at night 15, shelter lamp 10), capped at 100.
+  // It is independent of BATTERY instead of being 100 minus it.
+  _gridLoad: function (st) {
+    let load = 0;
+    for (const b of st.buildings) {
+      if (b.kind === 'turret') load += 25;
+      if (b.kind === 'shelter' && b.level >= 3) load += 10;
+    }
+    if (st.flags.beaconActive) load += 30;
+    if (B2031.Clock.isNight(st)) load += 15;
+    return Math.min(100, load);
+  },
+
   _objective: function (st) {
+    // Blitz: the countdown + live score are the objective — the mode must
+    // be readable from the HUD alone (v1.1 R1).
+    if (st.mode === 'blitz' && !st.flags.over) {
+      return 'BLITZ — ' + Math.ceil(180 - st.time) + 's LEFT · SCORE ' + B2031.State.computeBlitzScore(st);
+    }
     if (st.flags.beaconActive) {
       return 'BEACON ONLINE — RESCUE ' + st.stats.rescue + '% · SURVIVE TO DAY 5';
     }

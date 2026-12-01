@@ -59,7 +59,8 @@ B2031.State = {
         paused: false, over: false, won: false, cause: '',
         showMenu: true, showPause: false, showRecipes: false, showSummary: false,
         waveAnnounced: false, waveSpawned: 0, waveTotal: 0,
-        nightCounted: false, rain: false, camShake: 0,
+        nightCounted: false, rain: false, camShake: 0, duskWarned: false,
+        blitzOver: false,        // Blitz run ended at t=180 (score only)
         craftProgress: null,      // {key, name, t, need} while a craft is running
         stagedShot: null,         // 'cover' | 'day' | 'base' | 'stats' when ?shot= is used
       },
@@ -79,6 +80,14 @@ B2031.State = {
     if (st.flags.won) score += 100;
     if (st.mode === 'hardcore') score *= B2031.Config.HARDCORE_SCORE_MULT;
     return score;
+  },
+
+  // Blitz score: pure, no beacon / win bonus, no rescue — the 180-second
+  // run is scored on what you did, not on whether a rescue came.
+  computeBlitzScore: function (st) {
+    const s = st.stats;
+    const repelled = s.repelledLooter + s.repelledHound;
+    return (st.day - 1) * 100 + repelled * 15 + s.crafted * 10 + s.gathered;
   },
 
   // Add to the Event Ledger (max 30 kept, HUD shows the last 4).

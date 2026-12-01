@@ -23,6 +23,9 @@ window.B2031 = window.B2031 || {};
     B2031.World.drawStatic(scene.worldG, scene.state, scene.rng);
     scene.state.flags.showMenu = false;
     B2031.State.log(scene.state, 'Day 1 — the grid is dead. Scavenge before dark.');
+    // v1.1 R8: one-time hint floater over the spawn-path scrap — the first
+    // pickup is explained on screen, with no blocking tutorial.
+    scene.state.floaters.push({ x: 640, y: 430, txt: 'WALK OVER GLOWING SALVAGE TO PICK IT UP', color: '#ffd166', t: 0, ttl: 8 });
     B2031.Callouts.show(scene.state, 'DAY 1 — SCAVENGE 8 SCRAP BEFORE DARK', 'Your light is your life. The fire is already lit.');
   }
 
@@ -45,6 +48,11 @@ window.B2031 = window.B2031 || {};
     function log(day, clock, txt) { st.ledger.push({ day: day, clock: clock, txt: txt }); }
     st.time = 2.5; // frozen frame: flicker / sine values are fixed
     if (name === 'cover') {
+      // v1.1 R3 re-stage: solar + turret + barricades sit INSIDE the fire
+      // glow (not at the dark edge); 6 staged enemies = HUD count (6) =
+      // callout (6) = Night 2 config wave [4 looters, 2 hounds]; ledger
+      // entries are all consistent with the frame (no breached barricade
+      // that still stands, no solar charging at night).
       st.day = 2; st.phase = 'night'; st.phaseT = 41; st.clockMin = 23 * 60 + 41;
       st.res = { health: 78, hunger: 64, thirst: 58, warmth: 71, battery: 34, sanity: 66 };
       st.inv = { scrap: 8, wood: 6, wire: 4, cloth: 3, dirty: 2, canned: 2, meat: 1, cell: 1, cooked: 1, boiled: 1, medkit: 1, torch: 0 };
@@ -52,24 +60,24 @@ window.B2031 = window.B2031 || {};
       building('shelter', 640, 380, { level: 2, hp: 200, maxHp: 200 });
       building('campfire', 556, 478, { fuel: 200 });
       building('campfire', 730, 500, { fuel: 170 });
-      building('solar', 748, 296);
-      building('turret', 822, 452, { angle: 0.35 });
-      building('barricade', 908, 392, { hp: 35 });
-      building('barricade', 762, 566, { hp: 100 });
-      building('beacon', 552, 296, { hp: 120, maxHp: 120 });
+      building('solar', 762, 438);
+      building('turret', 815, 500, { angle: 0.3 });
+      building('barricade', 880, 455, { hp: 100 });
+      building('barricade', 755, 585, { hp: 100 });
+      building('beacon', 556, 400, { hp: 120, maxHp: 120 });
       st.player.x = 640; st.player.y = 470; st.player.aim = 0.15;
-      enemy('looter', 952, 418, 60); enemy('looter', 986, 486, 42); enemy('looter', 918, 548, 60);
-      enemy('hound', 862, 428, 40);
+      enemy('looter', 940, 400, 60); enemy('looter', 985, 470, 42); enemy('looter', 920, 540, 60); enemy('looter', 1020, 505, 60);
+      enemy('hound', 860, 435, 40); enemy('hound', 1050, 600, 40);
       st.loot.push({ kind: 'scrap', x: 700, y: 540, bob: 1 });
       st.loot.push({ kind: 'wood', x: 480, y: 560, bob: 2 });
       st.floaters.push({ x: 700, y: 500, txt: '+1 SCRAP', color: '#ffffff', t: 0.2, ttl: 1.1 });
+      log(2, '14:05', 'Solar Flare Surge — charge x3');
+      log(2, '18:20', 'Built Junk Turret — covering east');
+      log(2, '23:31', 'Night 2 raid — 4 Looters + 2 Hounds');
       log(2, '23:38', 'Turret killed Looter (+2 Scrap)');
-      log(2, '23:36', 'Barricade breached — East Wall down');
-      log(2, '23:31', 'Night 2 raid — 5 Looters incoming');
-      log(2, '23:12', 'Solar Flare Surge — charge x3');
-      B2031.Callouts.show(st, 'NIGHT RAID — 5 LOOTERS INCOMING FROM THE EAST', 'They walk toward your light. Barricade, or fight.');
+      B2031.Callouts.show(st, 'NIGHT RAID — 6 HOSTILES INCOMING FROM THE EAST', 'They walk toward your light. Barricade, or fight.');
       st.callout.t = 0.4;
-      st.tracer = { x1: 822, y1: 452, x2: 952, y2: 418, t: 0, ttl: 0.12 };
+      st.tracer = { x1: 815, y1: 500, x2: 940, y2: 400, t: 0, ttl: 0.12 };
       st.particles.push({ x: 556, y: 470, vx: 0, vy: -30, life: 0.3, max: 1.2, size: 3, color: '#ff9f1c' });
       st.particles.push({ x: 730, y: 492, vx: 0, vy: -26, life: 0.5, max: 1.2, size: 3, color: '#ff9f1c' });
     } else if (name === 'day') {
@@ -98,10 +106,12 @@ window.B2031 = window.B2031 || {};
       building('campfire', 730, 500, { fuel: 170 });
       building('solar', 748, 296);
       building('turret', 822, 452, { angle: -0.4 });
-      building('barricade', 520, 300, { hp: 100 });
-      building('barricade', 760, 300, { hp: 100 });
-      building('barricade', 640, 560, { hp: 100 });
-      building('beacon', 552, 296, { hp: 120, maxHp: 120 });
+      // v1.1 R4: all 3 barricades sit low and wide, clear of the centre
+      // callout text (was: 2 of 3 hidden behind NIGHTFALL callout).
+      building('barricade', 470, 545, { hp: 100 });
+      building('barricade', 810, 545, { hp: 100 });
+      building('barricade', 920, 560, { hp: 100 });
+      building('beacon', 556, 400, { hp: 120, maxHp: 120 });
       st.player.x = 640; st.player.y = 470; st.player.aim = -Math.PI / 2;
       log(1, '17:44', 'Shelter upgraded to Lv.2 — walls up');
       log(1, '17:30', 'Night 1 raid — 3 Looters incoming');
@@ -308,7 +318,7 @@ window.B2031 = window.B2031 || {};
       } else {
         this.calloutBig.setText(''); this.calloutSmall.setText('');
         for (var i = 0; i < this.ledgerLines.length; i++) this.ledgerLines[i].setText('');
-        this.hud.clock.setText(''); this.hud.gridLoad.setText(''); this.hud.objective.setText('');
+        this.hud.clock.setText(''); this.hud.gridLoad.setText(''); this.hud.objective.setText(''); this.hud.rescue.setText('');
         this.hud.prompt.setText(''); this.hud.medkit.setText(''); this.hud.hint.setText('');
         for (var j = 0; j < 6; j++) { this.hud.resLabels[j].setText(''); this.hud.resValues[j].setText(''); }
         for (var k = 0; k < 5; k++) { this.hud.craftLabels[k].setText(''); this.hud.craftCosts[k].setText(''); }
@@ -320,13 +330,40 @@ window.B2031 = window.B2031 || {};
         this.cameras.main.shake(120, 0.008);
         st.flags.camShake = 0;
       }
+      // v1.1 R2: gentle camera tremor while Sanity is low — the "screen
+      // shakes" the design promised. Only while actually playing.
+      else if (st.res.sanity < 30 && !st.flags.showMenu && !st.flags.over && !st.flags.showSummary && !this.frozen) {
+        this.cameras.main.shake(100, 0.004);
+      }
       if (this.frozen) window.__shotReady = true;
+    },
+
+    // Blitz ends at 180 s with a pure score screen (v1.1 R1).
+    _blitzEnd: function (st) {
+      st.flags.over = true;
+      st.flags.blitzOver = true;
+      st.flags.won = false;
+      st.flags.cause = 'BLITZ 3-MIN — TIME UP';
+      st.score = B2031.State.computeBlitzScore(st);
+      B2031.State.log(st, 'Blitz over — score ' + st.score);
     },
 
     _simulate: function (dt) {
       var st = this.state;
       // Clock first: phase changes drive announcements, waves, win/lose.
       var left = B2031.Clock.update(st, dt);
+      // v1.1 R1: Blitz ends at t=180 with a score screen — it is a 3-minute
+      // mode, not a shorter Standard run.
+      if (st.mode === 'blitz' && st.time >= 180 && !st.flags.over) {
+        this._blitzEnd(st);
+        return;
+      }
+      // v1.1 R8: one early dusk warning on Day 1, so "before dark" is felt
+      // within the first minute, not just read in the banner.
+      if (st.day === 1 && st.phase === 'day' && st.time > 30 && !st.flags.duskWarned) {
+        st.flags.duskWarned = true;
+        B2031.Callouts.show(st, 'DUSK COMES FAST — THE SKY IS ALREADY TURNING', 'Scavenge now. The fire is already lit.');
+      }
       if (left === 'day') {
         B2031.Callouts.show(st, 'NIGHTFALL IN 15s — LIGHT YOUR FIRE', 'Dusk is short. The raid is not.');
         B2031.Waves.announce(st);

@@ -1,6 +1,7 @@
 // gathering.js — loot spawns, pickup and the inventory (§2.3).
 // Walk over a pickup to take it: the item tweens to the player, a floating
-// "+1 SCRAP" pops, the ledger notes it. Sanity below 30% slows pickup 25%.
+// "+1 SCRAP" pops, the ledger notes it. Sanity below 30% SHRINKS the pickup
+// radius 25% (v1.1: the old code multiplied by 1.25 — the wrong sign, a buff).
 window.B2031 = window.B2031 || {};
 
 B2031.Gathering = {
@@ -31,6 +32,11 @@ B2031.Gathering = {
     for (const s of this.SPOTS) {
       st.loot.push({ kind: s.kind, x: s.x + rng.range(-14, 14), y: s.y + rng.range(-10, 10), bob: rng.range(0, 6.28) });
     }
+    // v1.1 (R8 onboarding): 2 scrap right on the player's walk-out path
+    // from spawn (640,470) — the first pickup lands within seconds, with
+    // no tutorial screen. The floater hint is added in main.js startRun.
+    st.loot.push({ kind: 'scrap', x: 640, y: 545, bob: 0 });
+    st.loot.push({ kind: 'scrap', x: 585, y: 520, bob: 2 });
     // A few extra random scatters so no two seeds play identically.
     for (let i = 0; i < 10; i++) this.spawnRandom(st, rng);
   },
@@ -57,7 +63,7 @@ B2031.Gathering = {
   update: function (st, dt) {
     const C = B2031.Config;
     const p = st.player;
-    const slow = st.res.sanity < C.SANITY_HALLUC_BELOW ? 1.25 : 1;
+    const slow = st.res.sanity < C.SANITY_HALLUC_BELOW ? 0.75 : 1; // low sanity SHRINKS the pickup radius 25%
     for (let i = st.loot.length - 1; i >= 0; i--) {
       const l = st.loot[i];
       l.bob += dt;

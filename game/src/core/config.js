@@ -11,14 +11,18 @@ B2031.Config = {
 
   // Phase lengths in seconds. Standard: Day 90 / Dusk 15 / Night 90 / Dawn 15.
   PHASE_LEN: { day: 90, dusk: 15, night: 90, dawn: 15 },
-  BLITZ_LEN: { day: 60, dusk: 15, night: 90, dawn: 30 },
+  // Blitz is exactly 180 s: Day 45 / Dusk 10 / Night 90 / Dawn 35.
+  // The run ends at t=180 with a Blitz score screen (see main.js).
+  BLITZ_LEN: { day: 45, dusk: 10, night: 90, dawn: 35 },
   // Displayed clock: Day 1 starts 07:00, one full cycle = 24h of story time.
   CLOCK_START_MIN: 7 * 60,
 
   // ---- 6-resource drains, per second (Standard; Hardcore multiplies x1.5) ----
   DRAIN: {
     hunger: 0.22,               // ~7.5 min to empty from 100
-    thirst: 0.28,
+    thirst: 0.22,               // v1.1: 0.28 -> 0.22 — Day 5 win was RNG-gated
+                                // (demand 235 vs supply ~232); 0.22 gives a
+                                // competent player a real margin (~185 demand).
     warmthDay: 0.05,            // barely drains in daylight
     warmthNight: 0.70,          // cold bites at night
     warmthRain: 0.35,           // extra when it rains
@@ -96,7 +100,7 @@ B2031.Config = {
   // ---- Feel ----
   PICKUP_RADIUS: 40,
   INTERACT_RADIUS: 70,
-  SANITY_HALLUC_BELOW: 30,      // below 30%: fake shadows + 25% slower pickup
+  SANITY_HALLUC_BELOW: 30,      // below 30%: fake shadows + 25% SMALLER pickup radius (v1.1: was x1.25 — the wrong sign, a buff)
   FLOATER_TTL: 1.1,
   MAX_PARTICLES: 150,
 };

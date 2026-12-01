@@ -27,7 +27,8 @@ B2031.Summary = {
     for (let i = 0; i < 8; i++) t.lines.push(mk(400, 200 + i * 34, 15, '#ffffff'));
     t.score = mk(640, 490, 24, '#ffd166', 'center');
     t.formula = mk(640, 526, 11, '#8a8f9e', 'center');
-    t.formula.setText('SCORE = Days x100 + Repelled x15 + Crafted x10 + Gathered');
+    // Formula text is set per-run in render() (v1.1 R5): it must name every
+    // bonus the score actually includes, or the numbers will not add up.
     t.actions = mk(640, 566, 15, '#2ec4b6', 'center');
     t.actions.setText('R — INSTANT RESTART      M — MENU');
     t.seed = mk(640, 600, 12, '#8a8f9e', 'center');
@@ -39,10 +40,19 @@ B2031.Summary = {
   render: function (sum, st) {
     const t = sum.texts;
     const s = st.stats;
-    t.title.setText(st.flags.won ? 'RESCUED' : 'YOU DIED');
-    t.title.setColor(st.flags.won ? '#2ec4b6' : '#e71d36');
-    t.cause.setText(st.flags.cause);
-    t.cause.setColor(st.flags.won ? '#2ec4b6' : '#ff5a5a');
+    if (st.flags.blitzOver) {
+      t.title.setText('BLITZ OVER');
+      t.title.setColor('#2ec4b6');
+      t.cause.setText(st.flags.cause);
+      t.cause.setColor('#2ec4b6');
+      t.formula.setText('BLITZ SCORE = Days x100 + Repelled x15 + Crafted x10 + Gathered');
+    } else {
+      t.title.setText(st.flags.won ? 'RESCUED' : 'YOU DIED');
+      t.title.setColor(st.flags.won ? '#2ec4b6' : '#e71d36');
+      t.cause.setText(st.flags.cause);
+      t.cause.setColor(st.flags.won ? '#2ec4b6' : '#ff5a5a');
+      t.formula.setText('SCORE = Days x100 + Repelled x15 + Crafted x10 + Gathered + Beacon 200 + Win 100' + (st.mode === 'hardcore' ? ' · Hardcore x2' : ''));
+    }
     const repelled = s.repelledLooter + s.repelledHound;
     const topGather = Object.keys(s.gatheredBy).sort(function (a, b) { return s.gatheredBy[b] - s.gatheredBy[a]; })[0];
     const lines = [

@@ -36,10 +36,12 @@ B2031.World = {
     g.lineStyle(2, 0x000000, 1); g.strokeRect(406, 114, 56, 44);
     g.fillStyle(0x2ec4b6, 0.8); g.fillRect(414, 122, 20, 14);
     g.fillStyle(0xff9f1c, 1); g.fillRect(440, 122, 12, 6); g.fillRect(440, 132, 12, 6);
-    // Roof solar panels on the north building (dead, but harvestable in spirit).
-    g.fillStyle(0x14202c, 1); g.fillRect(600, 84, 170, 54);
+    // Roof solar panels on the north building (dead, decorative only).
+    // Deliberately dark + dull so they can never be mistaken for the
+    // player's built Solar Generator (bright teal, big LED — see _solar).
+    g.fillStyle(0x0e141f, 1); g.fillRect(600, 84, 170, 54);
     g.lineStyle(2, 0x000000, 1); g.strokeRect(600, 84, 170, 54);
-    g.lineStyle(1, 0x2ec4b6, 0.9);
+    g.lineStyle(1, 0x2ec4b6, 0.45);
     for (let i = 1; i < 5; i++) g.lineBetween(600 + i * 34, 84, 600 + i * 34, 138);
     g.lineBetween(600, 111, 770, 111);
     // Rubble piles and cracked slabs for texture.
@@ -176,31 +178,58 @@ B2031.World = {
   },
 
   _solar: function (g, b, time) {
-    g.fillStyle(0x000000, 0.3); g.fillEllipse(b.x, b.y + 20, 64, 14);
-    g.lineStyle(4, 0x11131a, 1); g.lineBetween(b.x, b.y + 18, b.x, b.y - 6);
-    g.fillStyle(0x14202c, 1);
-    g.fillRect(b.x - 34, b.y - 34, 68, 34);
-    g.lineStyle(3, 0x000000, 1); g.strokeRect(b.x - 34, b.y - 34, 68, 34);
-    g.lineStyle(1, 0x2ec4b6, 0.9);
-    g.lineBetween(b.x - 34, b.y - 17, b.x + 34, b.y - 17);
-    g.lineBetween(b.x - 11, b.y - 34, b.x - 11, b.y);
-    g.lineBetween(b.x + 11, b.y - 34, b.x + 11, b.y);
-    // Charge LED: cyan pulse in daylight, dim at night.
-    g.fillStyle(0x2ec4b6, 0.7 + 0.3 * Math.sin(time * 2)); g.fillCircle(b.x + 30, b.y - 30, 4);
+    // v1.1: bright teal panel (was near-black navy 0x14202c, invisible at
+    // night) + thick cyan grid + big glowing LED, so the built generator
+    // reads as a machine, not as roof decoration.
+    g.fillStyle(0x000000, 0.3); g.fillEllipse(b.x, b.y + 22, 92, 18);
+    g.lineStyle(4, 0x11131a, 1); g.lineBetween(b.x, b.y + 20, b.x, b.y - 8);
+    // Outer glow ring so the panel stands out of the dark ground.
+    g.lineStyle(3, 0x2ec4b6, 0.55); g.strokeRect(b.x - 48, b.y - 50, 96, 50);
+    g.fillStyle(0x1d7a74, 1);
+    g.fillRect(b.x - 46, b.y - 48, 92, 46);
+    g.lineStyle(3, 0x000000, 1); g.strokeRect(b.x - 46, b.y - 48, 92, 46);
+    g.lineStyle(2, 0x7ff5e6, 1);
+    g.lineBetween(b.x - 46, b.y - 25, b.x + 46, b.y - 25);
+    g.lineBetween(b.x - 46, b.y - 2, b.x + 46, b.y - 2);
+    g.lineBetween(b.x - 15, b.y - 48, b.x - 15, b.y - 2);
+    g.lineBetween(b.x + 15, b.y - 48, b.x + 15, b.y - 2);
+    // Charge LED: big, bright cyan, with a halo — visible across the map.
+    const pulse = 0.75 + 0.25 * Math.sin(time * 2);
+    g.fillStyle(0x2ec4b6, 0.35 * pulse); g.fillCircle(b.x + 38, b.y - 40, 13);
+    g.fillStyle(0x7ff5e6, pulse); g.fillCircle(b.x + 38, b.y - 40, 7);
+    g.lineStyle(2, 0x000000, 1); g.strokeCircle(b.x + 38, b.y - 40, 7);
+    // Sunburst mark on the panel face: this is a generator, not a roof.
+    g.fillStyle(0xffd166, 0.95);
+    g.fillTriangle(b.x - 8, b.y - 44, b.x + 2, b.y - 44, b.x - 3, b.y - 30);
+    g.fillTriangle(b.x + 2, b.y - 30, b.x + 10, b.y - 30, b.x - 1, b.y - 16);
   },
 
   _beacon: function (g, b, time) {
-    g.fillStyle(0x000000, 0.3); g.fillEllipse(b.x, b.y + 22, 60, 12);
-    g.lineStyle(5, 0x2b2f3d, 1); g.lineBetween(b.x, b.y + 20, b.x, b.y - 56);
-    g.fillStyle(0xc8ccd4, 1); g.fillCircle(b.x, b.y - 58, 14);
-    g.lineStyle(3, 0x000000, 1); g.strokeCircle(b.x, b.y - 58, 14);
-    g.lineStyle(2, 0x2ec4b6, 1); g.lineBetween(b.x - 10, b.y - 58, b.x + 10, b.y - 58);
+    // v1.1: taller mast, bigger dish, pulsing signal arcs + bright beacon
+    // light, so it reads as a radio beacon, not a street lamp.
+    g.fillStyle(0x000000, 0.3); g.fillEllipse(b.x, b.y + 22, 70, 14);
+    g.lineStyle(6, 0x2b2f3d, 1); g.lineBetween(b.x, b.y + 20, b.x, b.y - 64);
+    g.lineStyle(2, 0x000000, 1); g.lineBetween(b.x, b.y + 20, b.x, b.y - 64);
+    // Dish: wide cyan-rimmed bowl facing up-right.
+    g.fillStyle(0xc8ccd4, 1); g.fillEllipse(b.x + 6, b.y - 58, 40, 26);
+    g.lineStyle(3, 0x000000, 1); g.strokeEllipse(b.x + 6, b.y - 58, 40, 26);
+    g.lineStyle(3, 0x2ec4b6, 1); g.strokeEllipse(b.x + 6, b.y - 58, 34, 20);
+    g.fillStyle(0x2ec4b6, 1); g.fillCircle(b.x + 6, b.y - 58, 5);
+    // Signal arcs above the dish — the "transmitting" tell.
+    const arcA = 0.5 + 0.4 * Math.sin(time * 4);
+    g.lineStyle(3, 0x2ec4b6, arcA);
+    g.beginPath(); g.arc(b.x + 6, b.y - 58, 30, -Math.PI * 0.85, -Math.PI * 0.15, false); g.strokePath();
+    g.lineStyle(2, 0x7ff5e6, arcA * 0.8);
+    g.beginPath(); g.arc(b.x + 6, b.y - 58, 42, -Math.PI * 0.85, -Math.PI * 0.15, false); g.strokePath();
+    // Beacon light: big red blink on top of the mast + halo.
     const blink = Math.sin(time * 4) > 0;
-    g.fillStyle(blink ? 0xe71d36 : 0x7a1a26, 1); g.fillCircle(b.x, b.y - 76, 5);
-    g.lineStyle(2, 0x000000, 1); g.strokeCircle(b.x, b.y - 76, 5);
-    // Base box + signal arcs when transmitting.
-    g.fillStyle(0x3a3f52, 1); g.fillRect(b.x - 20, b.y + 6, 40, 16);
-    g.lineStyle(2, 0x000000, 1); g.strokeRect(b.x - 20, b.y + 6, 40, 16);
+    g.fillStyle(0xe71d36, blink ? 0.4 : 0.15); g.fillCircle(b.x, b.y - 84, 12);
+    g.fillStyle(blink ? 0xff5a5a : 0x7a1a26, 1); g.fillCircle(b.x, b.y - 84, 7);
+    g.lineStyle(2, 0x000000, 1); g.strokeCircle(b.x, b.y - 84, 7);
+    // Base box + cyan status strip.
+    g.fillStyle(0x3a3f52, 1); g.fillRect(b.x - 22, b.y + 6, 44, 18);
+    g.lineStyle(2, 0x000000, 1); g.strokeRect(b.x - 22, b.y + 6, 44, 18);
+    g.fillStyle(0x2ec4b6, 0.9); g.fillRect(b.x - 18, b.y + 11, 36, 4);
   },
 
   _barricade: function (g, b, time) {
@@ -220,19 +249,27 @@ B2031.World = {
   },
 
   _turret: function (g, b, time) {
-    // Firing cone (thin yellow) so the judge sees it covers an approach.
-    g.fillStyle(0xffd166, 0.08);
+    // v1.1: ~1.4x bigger body, firing cone alpha 0.08 -> 0.30 with edge
+    // lines, longer barrel, big status lamp + halo — the turret must read
+    // as a turret without knowing the sprite first.
+    g.fillStyle(0xffd166, 0.30);
     g.fillTriangle(b.x, b.y, b.x + Math.cos(b.angle - 0.22) * 256, b.y + Math.sin(b.angle - 0.22) * 256, b.x + Math.cos(b.angle + 0.22) * 256, b.y + Math.sin(b.angle + 0.22) * 256);
-    g.fillStyle(0x000000, 0.3); g.fillEllipse(b.x, b.y + 14, 52, 12);
-    g.fillStyle(0x4a5068, 1); g.fillRect(b.x - 18, b.y - 6, 36, 22);
-    g.lineStyle(3, 0x000000, 1); g.strokeRect(b.x - 18, b.y - 6, 36, 22);
-    g.fillStyle(0x6a6f82, 1); g.fillCircle(b.x, b.y - 8, 12);
-    g.lineStyle(3, 0x000000, 1); g.strokeCircle(b.x, b.y - 8, 12);
-    // Barrel toward its aim.
-    g.lineStyle(6, 0x1c1f2b, 1);
-    g.lineBetween(b.x, b.y - 8, b.x + Math.cos(b.angle) * 30, b.y - 8 + Math.sin(b.angle) * 30);
-    // Status lamp: green online.
-    g.fillStyle(0x2ec4b6, 1); g.fillCircle(b.x + 14, b.y - 16, 4);
+    g.lineStyle(2, 0xffd166, 0.55);
+    g.lineBetween(b.x, b.y, b.x + Math.cos(b.angle - 0.22) * 256, b.y + Math.sin(b.angle - 0.22) * 256);
+    g.lineBetween(b.x, b.y, b.x + Math.cos(b.angle + 0.22) * 256, b.y + Math.sin(b.angle + 0.22) * 256);
+    g.fillStyle(0x000000, 0.3); g.fillEllipse(b.x, b.y + 16, 68, 14);
+    g.fillStyle(0x4a5068, 1); g.fillRect(b.x - 25, b.y - 8, 50, 30);
+    g.lineStyle(3, 0x000000, 1); g.strokeRect(b.x - 25, b.y - 8, 50, 30);
+    g.fillStyle(0x6a6f82, 1); g.fillCircle(b.x, b.y - 10, 16);
+    g.lineStyle(3, 0x000000, 1); g.strokeCircle(b.x, b.y - 10, 16);
+    // Barrel toward its aim — long, dark, unmistakable.
+    g.lineStyle(8, 0x1c1f2b, 1);
+    g.lineBetween(b.x, b.y - 10, b.x + Math.cos(b.angle) * 42, b.y - 10 + Math.sin(b.angle) * 42);
+    g.fillStyle(0xffd166, 1); g.fillCircle(b.x + Math.cos(b.angle) * 42, b.y - 10 + Math.sin(b.angle) * 42, 4);
+    // Status lamp: big green online lamp + halo.
+    g.fillStyle(0x2ec4b6, 0.35); g.fillCircle(b.x + 19, b.y - 20, 11);
+    g.fillStyle(0x2ec4b6, 1); g.fillCircle(b.x + 19, b.y - 20, 6);
+    g.lineStyle(2, 0x000000, 1); g.strokeCircle(b.x + 19, b.y - 20, 6);
   },
 
   _drawFloaters: function (g, st) {
@@ -240,14 +277,28 @@ B2031.World = {
   },
 
   _drawHalluc: function (g, st, time) {
-    // Fake shadows while Sanity is low: dark figures at the edge of the light.
+    // Fake shadows while Sanity is low: BIG violet-outlined figures that
+    // drift toward the player (v1.1: was a small black ellipse + 2px eyes,
+    // invisible black-on-black, absent 13 of 30 seconds).
     for (const h of st.halluc) {
-      const a = 0.35 + 0.3 * Math.sin(time * 6 + h.x);
-      g.fillStyle(0x000000, a);
-      g.fillEllipse(h.x, h.y, 26, 54);
-      g.fillCircle(h.x, h.y - 34, 12);
-      g.fillStyle(0xb388ff, a); // violet eyes — wrong, and the player knows it
-      g.fillCircle(h.x - 4, h.y - 36, 2); g.fillCircle(h.x + 4, h.y - 36, 2);
+      const a = 0.55 + 0.35 * Math.sin(time * 6 + h.x);
+      g.fillStyle(0x2a1a4a, a);
+      g.fillEllipse(h.x, h.y, 44, 88);
+      g.lineStyle(3, 0xb388ff, a);
+      g.strokeEllipse(h.x, h.y, 44, 88);
+      g.fillStyle(0x2a1a4a, a);
+      g.fillCircle(h.x, h.y - 52, 17);
+      g.lineStyle(3, 0xb388ff, a);
+      g.strokeCircle(h.x, h.y - 52, 17);
+      // Big violet eyes with white cores — wrong, and the player knows it.
+      g.fillStyle(0xb388ff, Math.min(1, a + 0.25));
+      g.fillCircle(h.x - 6, h.y - 54, 4.5); g.fillCircle(h.x + 6, h.y - 54, 4.5);
+      g.fillStyle(0xffffff, 0.9);
+      g.fillCircle(h.x - 6, h.y - 54, 1.8); g.fillCircle(h.x + 6, h.y - 54, 1.8);
+      // Reaching arms: the shadow wants in.
+      g.lineStyle(4, 0xb388ff, a * 0.8);
+      g.lineBetween(h.x - 18, h.y - 20, h.x - 30, h.y + 6);
+      g.lineBetween(h.x + 18, h.y - 20, h.x + 30, h.y + 6);
     }
   },
 };

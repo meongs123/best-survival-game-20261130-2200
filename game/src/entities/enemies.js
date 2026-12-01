@@ -38,6 +38,10 @@ B2031.Enemies = {
   },
 
   _looter: function (g, e, time) {
+    // v1.1: drawn 1.4x around the enemy centre (QA B2 — figures too small
+    // at contact-sheet size). Collision / AI ranges are unchanged.
+    g.save();
+    g.translateCanvas(e.x, e.y); g.scaleCanvas(1.4, 1.4); g.translateCanvas(-e.x, -e.y);
     const walk = e.moving ? Math.sin(time * 8 + e.x * 0.05) * 3 : 0;
     const body = e.flash > 0 ? 0xffffff : 0xe07a2f; // white burst on hit
     g.fillStyle(0x000000, 0.35); g.fillEllipse(e.x, e.y + 26, 40, 10);
@@ -60,17 +64,25 @@ B2031.Enemies = {
     g.lineBetween(e.x + 12, e.y - 4, e.x + 24, e.y + 14);
     // His little torch: a dot of light in the dark.
     g.fillStyle(0xffd166, 0.9); g.fillCircle(e.x - 14, e.y - 6, 3);
+    g.restore();
   },
 
   _hound: function (g, e, time) {
+    // v1.1: drawn 1.4x; body is slate blue-grey (was near-black 0x14161f,
+    // invisible at night) with a cyan rim, bigger eyes + white glints, so
+    // the hound reads as a dog, not a black blob with 2 dots.
+    g.save();
+    g.translateCanvas(e.x, e.y); g.scaleCanvas(1.4, 1.4); g.translateCanvas(-e.x, -e.y);
     const run = e.moving ? Math.sin(time * 14 + e.x * 0.08) * 4 : 0;
-    const body = e.flash > 0 ? 0xffffff : 0x14161f;
+    const body = e.flash > 0 ? 0xffffff : 0x2a3049;
     g.fillStyle(0x000000, 0.35); g.fillEllipse(e.x, e.y + 12, 64, 12);
-    // Body: low black silhouette.
+    // Body: low slate silhouette with a cyan rim-light.
     g.fillStyle(body, 1);
     g.lineStyle(3, 0x000000, 1);
     g.fillEllipse(e.x, e.y, 46, 20);
     g.strokeEllipse(e.x, e.y, 46, 20);
+    g.lineStyle(2, 0x2ec4b6, 0.85);
+    g.beginPath(); g.arc(e.x, e.y, 24, Math.PI * 1.15, Math.PI * 1.85, false); g.strokePath();
     // Head + snout, facing the player (left or right by position).
     const dir = e.x < 640 ? 1 : -1;
     g.fillStyle(body, 1);
@@ -79,14 +91,18 @@ B2031.Enemies = {
     g.fillStyle(body, 1); g.fillTriangle(e.x + dir * 30, e.y - 14, e.x + dir * 40, e.y - 8, e.x + dir * 30, e.y - 4);
     // Ears.
     g.fillTriangle(e.x + dir * 18, e.y - 20, e.x + dir * 22, e.y - 30, e.x + dir * 26, e.y - 20);
-    // Cyan eyes — the thing you see first in the dark.
+    // Cyan eyes — bigger now, with white glints.
     g.fillStyle(0x2ec4b6, 1);
-    g.fillCircle(e.x + dir * 27, e.y - 12, 2.5);
-    g.fillCircle(e.x + dir * 20, e.y - 12, 2.5);
+    g.fillCircle(e.x + dir * 27, e.y - 12, 4);
+    g.fillCircle(e.x + dir * 20, e.y - 12, 4);
+    g.fillStyle(0xffffff, 1);
+    g.fillCircle(e.x + dir * 27, e.y - 13, 1.6);
+    g.fillCircle(e.x + dir * 20, e.y - 13, 1.6);
     // Legs + tail.
     g.lineStyle(4, body, 1);
     g.lineBetween(e.x - 16, e.y + 8, e.x - 16, e.y + 16 + run);
     g.lineBetween(e.x + 16, e.y + 8, e.x + 16, e.y + 16 - run);
     g.lineBetween(e.x - dir * 22, e.y - 4, e.x - dir * 34, e.y - 14 - run);
+    g.restore();
   },
 };

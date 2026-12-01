@@ -41,7 +41,7 @@ B2031.Lighting = {
     switch (st.phase) {
       case 'day': return surge ? 0.22 : 0.10;
       case 'dusk': return 0.45;
-      case 'night': return surge ? 0.82 : 0.88;
+      case 'night': return surge ? 0.80 : 0.84; // v1.1: 0.88 -> 0.84, figures must read at contact-sheet size
       case 'dawn': return 0.35;
       default: return 0.5;
     }

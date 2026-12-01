@@ -18,7 +18,9 @@ B2031.Ledger = {
     for (let i = 0; i < 4; i++) {
       const e = last[i];
       let txt = e ? 'D' + e.day + ' ' + e.clock + ' — ' + e.txt : '';
-      if (txt.length > 52) txt = txt.slice(0, 49) + '…';
+      // v1.1 R6: 52 chars cut "Scavenge before dark" mid-word; 64 fits the
+      // left panel (12px monospace ≈ 7.2 px/char from x=16).
+      if (txt.length > 64) txt = txt.slice(0, 61) + '…';
       lines[i].setText(txt);
     }
   },

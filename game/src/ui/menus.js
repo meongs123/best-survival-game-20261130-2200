@@ -32,9 +32,9 @@ B2031.Menus = {
     const t2 = mk(640, 196, 18, '#2ec4b6', 'center'); t2.setText('GRID COLLAPSE — YOUR LIGHT IS YOUR LIFE');
     const t3 = mk(640, 240, 14, '#ffffff', 'center');
     t3.setText('Solar flare killed the grid. Scavenge by day.\nHold your fire by night. Build the Radio Beacon\nand survive to Day 5.');
-    const t4 = mk(640, 340, 15, '#ffd166', 'center');
-    t4.setText('[1] STANDARD    [2] HARDCORE (drain x1.5, no pause)    [3] BLITZ 3-MIN');
-    const t5 = mk(640, 390, 14, '#ffffff', 'center');
+    const t4 = mk(640, 330, 15, '#ffd166', 'center');
+    t4.setText('[1] STANDARD — survive to Day 5, rescue by beacon\n[2] HARDCORE — drain x1.5, no pause\n[3] BLITZ 3-MIN — 180 seconds, pure score, no rescue');
+    const t5 = mk(640, 404, 14, '#ffffff', 'center');
     t5.setText('H — HOW TO PLAY      C — RECIPE GUIDE');
     const best = st.best;
     const t6 = mk(640, 440, 13, '#8a8f9e', 'center');
@@ -69,6 +69,8 @@ B2031.Menus = {
       'Q — eat        F — drink        R — instant restart\n' +
       '1-5 — craft building        6 — medkit        7 — torch\n' +
       'C — recipes        Esc — pause (not in Hardcore)\n\n' +
+      'BLITZ: 180 seconds, pure score — no rescue, no win screen.\n' +
+      'The run ends at 0s and the Blitz score is shown.\n\n' +
       'THE TRADE: light keeps Sanity up but draws looters.\n' +
       'Dirty water can be drunk raw (-health) or boiled at a fire.\n' +
       'Raw meat can be eaten raw (-health) or cooked at a fire.');

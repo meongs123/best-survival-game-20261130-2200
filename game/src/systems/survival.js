@@ -100,15 +100,22 @@ B2031.Survival = {
     }
 
     // Sanity hallucinations: fake shadows at the edge of the light (§2.3).
+    // v1.1: spawn ~3x as often, up to 4 at once, closer (210 px), longer
+    // (3.5 s), and they drift toward the player — so a low-sanity player
+    // actually SEES them instead of an empty screen 13 of 30 seconds.
     if (r.sanity < C.SANITY_HALLUC_BELOW && night) {
-      if (st.halluc.length < 3 && Math.random() < dt * 0.5) {
+      if (st.halluc.length < 4 && Math.random() < dt * 1.6) {
         const a = Math.random() * Math.PI * 2;
-        st.halluc.push({ x: st.player.x + Math.cos(a) * 260, y: st.player.y + Math.sin(a) * 260, t: 0, ttl: 2.5 });
+        st.halluc.push({ x: st.player.x + Math.cos(a) * 210, y: st.player.y + Math.sin(a) * 210, t: 0, ttl: 3.5 });
       }
     }
     for (let i = st.halluc.length - 1; i >= 0; i--) {
-      st.halluc[i].t += dt;
-      if (st.halluc[i].t > st.halluc[i].ttl) st.halluc.splice(i, 1);
+      const h = st.halluc[i];
+      h.t += dt;
+      // Drift toward the player: the shadow wants in.
+      const dx = st.player.x - h.x, dy = st.player.y - h.y, d = Math.hypot(dx, dy) || 1;
+      h.x += (dx / d) * 18 * dt; h.y += (dy / d) * 18 * dt;
+      if (h.t > h.ttl) st.halluc.splice(i, 1);
     }
 
     // Death: the cause is specific, never a generic "Game Over" (§2.8).
