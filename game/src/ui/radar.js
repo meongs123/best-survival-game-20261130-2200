@@ -55,5 +55,37 @@ B2031.Radar = {
       g.fillStyle(0xe71d36, 1);
       g.fillTriangle(cx + r - 4, cy - 8, cx + r - 4, cy + 8, cx + r + 10, cy);
     }
+    // v1.3: blinking red threat-direction marker on the scope edge,
+    // pointing at the sector with the most live hostiles (same live
+    // count as the radar label under the scope — see labelInfo).
+    const info = this.labelInfo(st);
+    if (info) {
+      const blink = 0.45 + 0.45 * Math.sin(time * 6);
+      const mx = cx + Math.cos(info.angle) * (r + 4);
+      const my = cy + Math.sin(info.angle) * (r + 4);
+      const px = Math.cos(info.angle), py = Math.sin(info.angle);
+      const ox = -py, oy = px;
+      g.fillStyle(0xe71d36, blink);
+      g.fillTriangle(mx + px * 10, my + py * 10, mx + ox * 8 - px * 4, my + oy * 8 - py * 4, mx - ox * 8 - px * 4, my - oy * 8 - py * 4);
+    }
+  },
+
+  // Live radar label: the compass sector (from the player) holding the
+  // most living hostiles, its count, the total, and the sector's angle
+  // for the edge marker. Null when no hostiles are alive. Sectors are
+  // E, SE, S, SW, W, NW, N, NE (screen y grows downward, so south is +y).
+  DIRS: ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'],
+  labelInfo: function (st) {
+    const alive = st.enemies.filter(function (e) { return !e.dead; });
+    if (alive.length === 0) return null;
+    const counts = [0, 0, 0, 0, 0, 0, 0, 0];
+    for (const e of alive) {
+      const a = Math.atan2(e.y - st.player.y, e.x - st.player.x);
+      const idx = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
+      counts[idx] += 1;
+    }
+    let best = 0;
+    for (let i = 1; i < 8; i++) if (counts[i] > counts[best]) best = i;
+    return { dir: this.DIRS[best], count: counts[best], total: alive.length, angle: best * Math.PI / 4 };
   },
 };

@@ -80,6 +80,13 @@ B2031.Config = {
   LOOTER: { hp: 60, speed: 55, dmg: 8, atkRate: 1.0, range: 46, dropScrap: 2 },
   HOUND:  { hp: 40, speed: 132, dmg: 10, atkRate: 0.9, range: 42, leap: true },
   PLAYER_SWING: { dmg: 30, range: 84, arc: 1.9, cooldown: 0.45 },
+  // v1.3 judge mechanics: crowbar crit (real x2 hit; a crit stuns 0.6 s),
+  // LOW POWER (battery <35% → turret fire rate -30%), PARANOIA (sanity
+  // <50% → hallucinations start stirring; full rate still below 30%).
+  SWING_CRIT: { chance: 0.10, mult: 2, stunS: 0.6 },
+  LOW_POWER_BELOW: 35,
+  LOW_POWER_TURRET_MULT: 0.7,
+  PARANOIA_BELOW: 50,
   FLEE_HP: 0.25,                 // enemies flee below 25% HP
 
   // ---- Night Raid waves: [looters, hounds] per night (concept-plan §2.6) ----

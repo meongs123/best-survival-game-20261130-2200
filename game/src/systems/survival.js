@@ -117,8 +117,11 @@ B2031.Survival = {
     // v1.1: spawn ~3x as often, up to 4 at once, closer (210 px), longer
     // (3.5 s), and they drift toward the player — so a low-sanity player
     // actually SEES them instead of an empty screen 13 of 30 seconds.
-    if (r.sanity < C.SANITY_HALLUC_BELOW && night) {
-      if (st.halluc.length < 4 && Math.random() < dt * 1.6) {
+    // v1.3: the rate comes from StatusEffects — shadows start stirring
+    // below 50% sanity (PARANOIA pill), full rate below 30%.
+    const hallucRate = B2031.StatusEffects ? B2031.StatusEffects.hallucRate(st) : 0;
+    if (hallucRate > 0 && night) {
+      if (st.halluc.length < 4 && Math.random() < dt * hallucRate) {
         const a = Math.random() * Math.PI * 2;
         st.halluc.push({ x: st.player.x + Math.cos(a) * 210, y: st.player.y + Math.sin(a) * 210, t: 0, ttl: 3.5 });
       }

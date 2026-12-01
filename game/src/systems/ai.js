@@ -27,6 +27,8 @@ B2031.AI = {
       if (e.dead) continue;
       e.atkCd -= dt;
       if (e.flash > 0) e.flash -= dt;
+      // v1.3: STUNNED by a crowbar crit — frozen in place, no move/attack.
+      if (e.stunT > 0) { e.stunT -= dt; continue; }
       // FLEE below 25% HP: run to the nearest edge and vanish.
       if (e.hp < e.maxHp * C.FLEE_HP) e.state = 'flee';
       if (e.state === 'flee') {

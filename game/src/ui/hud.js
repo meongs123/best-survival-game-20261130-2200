@@ -33,6 +33,10 @@ B2031.HUD = {
     t.medkit = mk(1248, 692, 12, '#2ec4b6', 'right');
     // v1.2: the chosen survivor, so the menu gender pick is visible in-run.
     t.survivor = mk(16, 180, 12, '#ffd166');
+    // v1.3: status pills beside the resource bars — 8 reusable labels;
+    // StatusEffects.draw() positions + fills them, HUD.draw() clears them.
+    t.pills = [];
+    for (let i = 0; i < 8; i++) t.pills.push(mk(232, 12, 11, '#ffffff'));
     t.hint = mk(16, 692, 12, '#8a8f9e');
     t.hint.setText('WASD MOVE · MOUSE AIM · CLICK SWING · E INTERACT');
     return t;
@@ -65,6 +69,8 @@ B2031.HUD = {
       const low = v < 25;
       texts.resValues[i].setColor(low ? '#ff5a5a' : '#ffffff');
     }
+    // v1.3: live status pills beside the bars (real effects only).
+    B2031.StatusEffects.draw(g, st, texts);
     // Clock + grid load.
     texts.clock.setText(B2031.Clock.phaseLabel(st));
     texts.gridLoad.setText('GRID LOAD ' + this._gridLoad(st) + '% · BATTERY ' + Math.ceil(st.res.battery) + '%');
