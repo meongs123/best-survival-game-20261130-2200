@@ -16,8 +16,14 @@ B2031.Enemies = {
     else if (edge === 2) { x = 40; y = rng.range(60, C.H - 60); }
     else { x = C.W - 40; y = rng.range(60, C.H - 60); }
     const def = kind === 'hound' ? C.HOUND : C.LOOTER;
+    // FIX v1.2.1 (Red Team K1): the looter variant is locked ONCE here,
+    // from the SPAWN position hash — never recomputed from the current
+    // position in draw (that strobed 9–11 costume changes/sec while
+    // walking). Hash only, NO rng consumed: waves/determinism untouched.
+    const look = kind === 'looter'
+      ? (Math.abs(Math.floor(x * 7 + y * 13)) % 3) : 0;
     st.enemies.push({
-      kind: kind, x: x, y: y,
+      kind: kind, x: x, y: y, look: look,
       hp: def.hp, maxHp: def.hp,
       speed: def.speed * rng.range(0.9, 1.1),
       state: 'seek', atkCd: rng.range(0, 0.5),
@@ -37,9 +43,10 @@ B2031.Enemies = {
     }
   },
 
-  // v1.2: looters are visibly human and varied — the variant is derived
-  // from the spawn position (a hash, NOT rng: no RNG stream is consumed,
-  // so waves and determinism are untouched). Three looks: (0) hooded man
+  // v1.2: looters are visibly human and varied — the variant is locked
+  // at spawn (see spawn(): e.look, hash of the SPAWN position, NOT rng).
+  // _looter must NEVER recompute it from e.x/e.y — that strobed.
+  // Three looks: (0) hooded man
   // with a mask + crowbar, (1) woman with long hair + cap + pipe,
   // (2) man with a cap + crowbar. Dull jackets — never the player's bright
   // amber/teal — so the player still reads as the player.
@@ -52,8 +59,9 @@ B2031.Enemies = {
   _looter: function (g, e, time) {
     // v1.1: drawn 1.4x around the enemy centre (QA B2 — figures too small
     // at contact-sheet size). Collision / AI ranges are unchanged.
-    const v = (Math.abs(Math.floor(e.x * 7 + e.y * 13)) % 3);
-    const look = this._LOOTER_LOOKS[v];
+    // Locked at spawn (e.look); fallback 0 only for enemies built by
+    // hand without spawn() — never derive from the current position.
+    const look = this._LOOTER_LOOKS[(typeof e.look === 'number' ? e.look : 0) % 3];
     const walk = e.moving ? Math.sin(time * 8 + e.x * 0.05) : 0;
     B2031.Sprites.drawHuman(g, {
       x: e.x, y: e.y, scale: 1.4,

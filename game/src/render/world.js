@@ -165,6 +165,18 @@ B2031.World = {
       for (let px = b.x - 52; px < b.x + 78; px += 26) g.lineBetween(px, b.y - 40, px, b.y + 52);
       g.lineStyle(1, A.tone(0x4a5068, 0.35), 0.5);
       for (let px = b.x - 65; px < b.x + 78; px += 26) g.lineBetween(px, b.y - 40, px, b.y + 52);
+      // FIX v1.2.1 (Red Team K2): right side wall — dark plank face
+      // offset up-right, so the shelter reads 3/4, not flat-front.
+      g.fillStyle(A.tone(0x4a5068, -0.45), 1);
+      g.fillTriangle(b.x + 78, b.y - 40, b.x + 88, b.y - 50, b.x + 88, b.y + 42);
+      g.fillTriangle(b.x + 78, b.y - 40, b.x + 88, b.y + 42, b.x + 78, b.y + 52);
+      g.lineStyle(1, A.tone(0x4a5068, -0.6), 0.6);
+      g.lineBetween(b.x + 80, b.y - 14, b.x + 88, b.y - 22);
+      g.lineBetween(b.x + 80, b.y + 12, b.x + 88, b.y + 4);
+      g.lineBetween(b.x + 80, b.y + 38, b.x + 88, b.y + 30);
+      A.sep(g, 0.5);
+      g.lineBetween(b.x + 78, b.y - 40, b.x + 88, b.y - 50);
+      g.lineBetween(b.x + 88, b.y - 50, b.x + 88, b.y + 42);
       // Door: dark recessed slab with a lit top edge + handle.
       A.volRectSq(g, b.x - 16, b.y + 8, 32, 44, 0x1c1f2b);
       g.fillStyle(A.tone(0x1c1f2b, 0.4), 0.8); g.fillRect(b.x - 15, b.y + 9, 30, 3);
@@ -174,6 +186,19 @@ B2031.World = {
         A.volRectSq(g, wx, b.y - 24, 22, 18, 0xffd166);
         g.fillStyle(0x8a5a10, 0.5); g.fillRect(wx + 10, b.y - 24, 2, 18);
         g.fillStyle(0x8a5a10, 0.5); g.fillRect(wx, b.y - 16, 22, 2);
+      }
+      if (b.level === 2) {
+        // FIX v1.2.1 (Red Team K2): Lv.2 — the level staged on the cover —
+        // had NO roof at all (flat facade). Timber two-face roof, same
+        // geometry as Lv.3 but lower peak + timber, no lamp (lamp is Lv.3).
+        g.fillStyle(A.tone(0x8a6a3f, 0.25), 1);
+        g.fillTriangle(b.x - 86, b.y - 40, b.x, b.y - 78, b.x, b.y - 40);
+        g.fillStyle(A.tone(0x8a6a3f, -0.3), 1);
+        g.fillTriangle(b.x, b.y - 78, b.x + 86, b.y - 40, b.x, b.y - 40);
+        A.sep(g, 0.5);
+        g.strokeTriangle(b.x - 86, b.y - 40, b.x + 86, b.y - 40, b.x, b.y - 78);
+        g.lineStyle(2, A.tone(0x8a6a3f, 0.5), 0.8);
+        g.lineBetween(b.x - 4, b.y - 74, b.x + 4, b.y - 78);
       }
       if (b.level >= 3) {
         // Roof: two faces, lit left slope / shaded right slope + ridge cap.
@@ -233,6 +258,19 @@ B2031.World = {
     // reads as a machine, not as roof decoration.
     A.contactShadow(g, b.x, b.y + 22, 48, 9, 0.5);
     A.bar(g, b.x, b.y + 20, b.x, b.y - 8, 7, 0x11131a);
+    // FIX v1.2.1 (Red Team K2): the panel is a 3D-tilted isoBox, not a
+    // flat fillRect — lit top face + dark right side, light from top-left,
+    // exactly like the turret base / beacon base. Front-face details
+    // (grid, sheen, LED, sunburst) are drawn on the isoBox front face.
+    A.isoBox(g, b.x - 48, b.y - 50, 96, 50, 10, 0x1d7a74);
+    // Cell dividers carried across the lit top face (parallelogram
+    // x-48..x+48 at y-50, shifted +10/-10): the top is panel, not frame.
+    g.lineStyle(1.5, 0x7ff5e6, 0.8);
+    for (const fx of [-15, 15]) {
+      g.lineBetween(b.x + fx, b.y - 50, b.x + fx + 10, b.y - 60);
+    }
+    g.lineBetween(b.x - 48, b.y - 50, b.x - 38, b.y - 60);
+    g.lineBetween(b.x + 48, b.y - 50, b.x + 58, b.y - 60);
     // Outer glow ring so the panel stands out of the dark ground.
     g.lineStyle(3, 0x2ec4b6, 0.55); g.strokeRect(b.x - 48, b.y - 50, 96, 50);
     // Panel face: teal body + sunlit top band + cell grid + sheen.

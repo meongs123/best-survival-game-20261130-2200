@@ -43,7 +43,11 @@ window.B2031 = window.B2031 || {};
     }
     function enemy(kind, x, y, hp) {
       var def = kind === 'hound' ? C.HOUND : C.LOOTER;
-      st.enemies.push({ kind: kind, x: x, y: y, hp: hp || def.hp, maxHp: def.hp, speed: def.speed, state: 'seek', atkCd: 0.5, zigT: 1, stuckT: 0, lx: x, ly: y, flash: 0, dead: false, moving: true });
+      // FIX v1.2.1: staged looters get the same spawn-locked look as
+      // Enemies.spawn() (hash of the staged position, no rng) — otherwise
+      // the cover's 4 looters would all fall back to variant 0.
+      var look = kind === 'looter' ? (Math.abs(Math.floor(x * 7 + y * 13)) % 3) : 0;
+      st.enemies.push({ kind: kind, x: x, y: y, look: look, hp: hp || def.hp, maxHp: def.hp, speed: def.speed, state: 'seek', atkCd: 0.5, zigT: 1, stuckT: 0, lx: x, ly: y, flash: 0, dead: false, moving: true });
     }
     function log(day, clock, txt) { st.ledger.push({ day: day, clock: clock, txt: txt }); }
     st.time = 2.5; // frozen frame: flicker / sine values are fixed
