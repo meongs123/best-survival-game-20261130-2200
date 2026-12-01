@@ -11,7 +11,7 @@ B2031.Gathering = {
     { kind: 'wood',   w: 20, color: '#b07a3f' },
     { kind: 'wire',   w: 14, color: '#2ec4b6' },
     { kind: 'cloth',  w: 10, color: '#e8e0c8' },
-    { kind: 'dirty',  w: 12, color: '#7a6a3f' },
+    { kind: 'dirty',  w: 18, color: '#7a6a3f' }, // v1.1: 12 -> 18 — seed 22's balance run found only 3 dirty in a whole run (supply floor too low, win still RNG-gated)
     { kind: 'canned', w: 9,  color: '#ff9f1c' },
     { kind: 'cell',   w: 5,  color: '#7b2cbf' },
     { kind: 'meat',   w: 4,  color: '#e71d36' },
@@ -24,6 +24,7 @@ B2031.Gathering = {
     { x: 1090, y: 560, kind: 'cloth' },{ x: 1040, y: 600, kind: 'wire' },
     { x: 420, y: 130, kind: 'canned' },{ x: 860, y: 140, kind: 'dirty' },
     { x: 430, y: 620, kind: 'dirty' }, { x: 850, y: 620, kind: 'cell' },
+    { x: 960, y: 620, kind: 'dirty' }, // v1.1: 3rd fixed dirty spot — the water supply floor (seed 22 found only 3 dirty/run)
     { x: 640, y: 120, kind: 'wire' },  { x: 640, y: 640, kind: 'scrap' },
     { x: 330, y: 340, kind: 'wood' },  { x: 950, y: 340, kind: 'scrap' },
   ],

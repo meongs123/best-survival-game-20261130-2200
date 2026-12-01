@@ -57,6 +57,9 @@ B2031.Player = {
       if (fire.lit) return 'E — ADD WOOD (FUEL ' + Math.ceil(fire.fuel) + 's)';
       return 'E — RELIGHT FIRE (1 WOOD)';
     }
+    // v1.1: a cold fire still offers relight — nearFire only sees lit ones.
+    const cold = B2031.Survival.nearCampfire(st, C.INTERACT_RADIUS);
+    if (cold && !cold.lit) return 'E — RELIGHT FIRE (1 WOOD)';
     const near = B2031.Building.nearestToPlayer(st, C.INTERACT_RADIUS);
     if (near && near.kind === 'barricade' && near.hp < near.maxHp) {
       return 'E — REPAIR BARRICADE (2 SCRAP)';
@@ -99,6 +102,20 @@ B2031.Player = {
         return;
       }
       st.floaters.push({ x: p.x, y: p.y - 56, txt: 'NEED WOOD', color: '#e71d36', t: 0, ttl: 1.0 });
+      return;
+    }
+    // v1.1: relight a cold fire — the lit-fire branch above can never see
+    // one, so without this a dead fire was dead forever.
+    const cold = B2031.Survival.nearCampfire(st, C.INTERACT_RADIUS);
+    if (cold && !cold.lit) {
+      if (st.inv.wood > 0) {
+        st.inv.wood--;
+        cold.lit = true; cold.fuel = C.BUILD.campfire.fuel;
+        st.floaters.push({ x: p.x, y: p.y - 56, txt: 'FIRE RELIT', color: '#ff9f1c', t: 0, ttl: 1.0 });
+        B2031.State.log(st, 'Relit the campfire');
+      } else {
+        st.floaters.push({ x: p.x, y: p.y - 56, txt: 'NEED WOOD TO RELIGHT', color: '#e71d36', t: 0, ttl: 1.0 });
+      }
       return;
     }
     const near = B2031.Building.nearestToPlayer(st, C.INTERACT_RADIUS);

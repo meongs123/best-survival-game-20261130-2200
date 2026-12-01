@@ -17,6 +17,20 @@ B2031.Survival = {
     }
     return null;
   },
+  // Nearest campfire whatever its state — lit or cold. v1.1: a fire that
+  // burns out must be RELIGHTABLE (nearFire only returns lit fires, so a
+  // dead fire was unreachable forever and a run could freeze to death
+  // with wood in the pack — seed 11, v1.1 balance run).
+  nearCampfire: function (st, radius) {
+    const p = st.player;
+    let best = null, bd = radius;
+    for (const b of st.buildings) {
+      if (b.kind !== 'campfire') continue;
+      const d = Math.hypot(b.x - p.x, b.y - p.y);
+      if (d < bd) { bd = d; best = b; }
+    }
+    return best;
+  },
   nearLight: function (st, radius) {
     const p = st.player;
     if (this.nearFire(st, radius)) return true;
