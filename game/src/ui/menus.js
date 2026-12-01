@@ -14,10 +14,10 @@ B2031.Menus = {
       if (align === 'center') o.setOrigin(0.5, 0);
       return o;
     };
-    const panel = function (x, y, w, h) {
+    const panel = function (x, y, w, h, alpha) {
       const g = scene.add.graphics();
       g.setDepth(40);
-      g.fillStyle(0x05070f, 0.92);
+      g.fillStyle(0x05070f, alpha === undefined ? 0.92 : alpha);
       g.fillRect(x, y, w, h);
       g.lineStyle(2, 0x2ec4b6, 1);
       g.strokeRect(x, y, w, h);
@@ -60,8 +60,11 @@ B2031.Menus = {
     out.pause = p;
 
     // ---- How to Play + Recipe Guide (one panel, two pages) ----
+    // Fully opaque (alpha 1): the 0.92 panel let the staged world floater
+    // "WALK OVER GLOWING SALVAGE..." bleed through onto the "Raw meat..."
+    // line — the pre-existing help-panel overlap note.
     const h = scene.add.container(0, 0); h.setDepth(40);
-    h.add(panel(240, 90, 800, 540));
+    h.add(panel(240, 90, 800, 540, 1));
     const h1 = mk(640, 110, 26, '#ff9f1c', 'center'); h1.setText('HOW TO PLAY — RECIPE GUIDE');
     const h2 = mk(280, 160, 14, '#ffffff');
     h2.setText(
