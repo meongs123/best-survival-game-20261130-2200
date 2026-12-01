@@ -2,12 +2,17 @@
 // Menus are Phaser containers drawn over the game, not separate scenes, so
 // the world behind them stays visible. Hardcore never pauses: Esc there
 // only opens the Recipe Guide while the game keeps running.
+// Pilar 3 restyle: the flat dark panels are now riveted walnut plates
+// with brass frames (shared HudStyle), and the grey secondary text is
+// warm parchment — the same illustrated language as the in-run HUD.
+// Every line of text, every key binding and every behaviour is unchanged.
 window.B2031 = window.B2031 || {};
 
 B2031.Menus = {
   // Build the three overlay containers once; main.js toggles visibility.
   create: function (scene, st) {
     const C = B2031.Config;
+    const S = B2031.HudStyle;
     const mk = function (x, y, size, color, align) {
       const o = scene.add.text(x, y, '', { fontFamily: 'monospace', fontSize: size + 'px', color: color });
       o.setDepth(40);
@@ -17,10 +22,7 @@ B2031.Menus = {
     const panel = function (x, y, w, h, alpha) {
       const g = scene.add.graphics();
       g.setDepth(40);
-      g.fillStyle(0x05070f, alpha === undefined ? 0.92 : alpha);
-      g.fillRect(x, y, w, h);
-      g.lineStyle(2, 0x2ec4b6, 1);
-      g.strokeRect(x, y, w, h);
+      S.panel(g, x, y, w, h, alpha === undefined ? 0.92 : alpha);
       return g;
     };
     const out = {};
@@ -37,9 +39,9 @@ B2031.Menus = {
     const t5 = mk(640, 404, 14, '#ffffff', 'center');
     t5.setText('G — SURVIVOR: PRIA / WANITA      H — HOW TO PLAY      C — RECIPE GUIDE');
     const best = st.best;
-    const t6 = mk(640, 440, 13, '#8a8f9e', 'center');
+    const t6 = mk(640, 440, 13, S.MUTED, 'center');
     t6.setText(best.score > 0 ? 'BEST SCORE ' + best.score + ' · BEST ' + best.days + ' DAYS' : 'NO RUNS YET — THE GRID IS WAITING');
-    const t7 = mk(640, 500, 13, '#8a8f9e', 'center');
+    const t7 = mk(640, 500, 13, S.MUTED, 'center');
     t7.setText('WASD MOVE · MOUSE AIM · CLICK SWING · E INTERACT · Q EAT · F DRINK');
     // v1.2: live gender pick — updated every frame by sync() below.
     const t8 = mk(640, 468, 14, '#ffd166', 'center');
@@ -87,7 +89,7 @@ B2031.Menus = {
       '3 BEACON 8 Scrap+6 Wire+2 Cell · 4 BARRICADE 5 Scrap+2 Wood\n' +
       '5 TURRET 8 Scrap+4 Wire+1 Cell · 6 MEDKIT 2 Cloth+1 Cell\n' +
       '7 TORCH 1 Wood+1 Cloth · AT A FIRE: cook meat, boil water, add wood');
-    const h4 = mk(640, 590, 13, '#8a8f9e', 'center'); h4.setText('C / H / ESC — CLOSE');
+    const h4 = mk(640, 590, 13, S.MUTED, 'center'); h4.setText('C / H / ESC — CLOSE');
     h.add([h1, h2, h3, h4]);
     out.help = h;
 

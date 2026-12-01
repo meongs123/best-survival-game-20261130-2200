@@ -2,10 +2,15 @@
 // Days Survived, Resources Gathered, Hostiles Repelled (looter/hound split),
 // Craft Count, Buildings Lost, Nights Survived, Rescue Progress, the exact
 // Cause of Death, and the Score with its formula. R = instant restart.
+// Pilar 3 restyle: the flat dark panel is a riveted walnut plate with a
+// brass frame and two brass rules (under the title, above the score);
+// secondary text is warm parchment instead of cold grey. Every number,
+// every line and the score formula are unchanged.
 window.B2031 = window.B2031 || {};
 
 B2031.Summary = {
   create: function (scene) {
+    const S = B2031.HudStyle;
     const mk = function (x, y, size, color, align) {
       const o = scene.add.text(x, y, '', { fontFamily: 'monospace', fontSize: size + 'px', color: color });
       o.setDepth(40);
@@ -14,10 +19,11 @@ B2031.Summary = {
     };
     const panel = scene.add.graphics();
     panel.setDepth(40);
-    panel.fillStyle(0x05070f, 0.94);
-    panel.fillRect(340, 80, 600, 560);
-    panel.lineStyle(2, 0xff9f1c, 1);
-    panel.strokeRect(340, 80, 600, 560);
+    S.panel(panel, 340, 80, 600, 560, 0.94);
+    // Brass rules: one under the title block, one above the score.
+    panel.lineStyle(1, S.BRASS, 0.6);
+    panel.lineBetween(380, 184, 900, 184);
+    panel.lineBetween(380, 470, 900, 470);
     const c = scene.add.container(0, 0);
     c.setDepth(40);
     const t = {};
@@ -26,12 +32,12 @@ B2031.Summary = {
     t.lines = [];
     for (let i = 0; i < 8; i++) t.lines.push(mk(400, 200 + i * 34, 15, '#ffffff'));
     t.score = mk(640, 490, 24, '#ffd166', 'center');
-    t.formula = mk(640, 526, 11, '#8a8f9e', 'center');
+    t.formula = mk(640, 526, 11, S.MUTED, 'center');
     // Formula text is set per-run in render() (v1.1 R5): it must name every
     // bonus the score actually includes, or the numbers will not add up.
     t.actions = mk(640, 566, 15, '#2ec4b6', 'center');
     t.actions.setText('R — INSTANT RESTART      M — MENU');
-    t.seed = mk(640, 600, 12, '#8a8f9e', 'center');
+    t.seed = mk(640, 600, 12, S.MUTED, 'center');
     c.add([panel, t.title, t.cause, t.score, t.formula, t.actions, t.seed].concat(t.lines));
     c.setVisible(false);
     return { container: c, texts: t };

@@ -1,23 +1,50 @@
-// radar.js — the threat radar, top-right (§2.8). A circular scope: green
-// dot = you, yellow = your buildings, pulsing red = hostiles inside radar
-// range (6 m). Hostiles in total darkness stay hidden — the radar is a
-// tool, not a wallhack. During a Surge it statics for 5 s.
+// radar.js — the threat radar, top-right (§2.8). A brass-cased scope:
+// green dot = you, yellow = your buildings, pulsing red = hostiles
+// inside radar range (6 m). Hostiles in total darkness stay hidden —
+// the radar is a tool, not a wallhack. During a Surge it statics for 5 s.
+// The face is dark smoked glass with faint brass range rings and
+// cardinal ticks; the case, the rings and the label plate all use the
+// shared HudStyle brass, so the scope reads as one instrument with the
+// rest of the HUD. All dots, ranges and angles are unchanged.
 window.B2031 = window.B2031 || {};
 
 B2031.Radar = {
   X: 1180, Y: 90, R: 68,
   draw: function (g, st, time) {
     const C = B2031.Config;
+    const S = B2031.HudStyle;
     const cx = this.X, cy = this.Y, r = this.R;
-    // Scope body.
-    g.fillStyle(0x05070f, 0.7);
-    g.fillCircle(cx, cy, r);
-    g.lineStyle(2, 0x2ec4b6, 0.9);
-    g.strokeCircle(cx, cy, r);
-    g.lineStyle(1, 0x2ec4b6, 0.35);
+    // Brass case: dark well, 3px brass rim, pale hairline inside it.
+    g.fillStyle(S.WOOD_DK, 0.92);
+    g.fillCircle(cx, cy, r + 5);
+    g.lineStyle(3, S.BRASS, 0.95);
+    g.strokeCircle(cx, cy, r + 4);
+    g.lineStyle(1, S.BRASS_LT, 0.5);
+    g.strokeCircle(cx, cy, r + 1);
+    // Smoked-glass face with faint brass range rings + crosshair.
+    g.fillStyle(0x120c06, 0.92);
+    g.fillCircle(cx, cy, r - 2);
+    g.lineStyle(1, S.BRASS, 0.16);
     g.strokeCircle(cx, cy, r / 2);
+    g.strokeCircle(cx, cy, r * 0.78);
+    g.lineStyle(1, S.BRASS, 0.3);
     g.lineBetween(cx - r, cy, cx + r, cy);
     g.lineBetween(cx, cy - r, cx, cy + r);
+    // Cardinal ticks on the rim (N/E/S/W).
+    g.lineStyle(2, S.BRASS_LT, 0.8);
+    g.lineBetween(cx, cy - r - 5, cx, cy - r + 1);
+    g.lineBetween(cx, cy + r - 1, cx, cy + r + 5);
+    g.lineBetween(cx - r - 5, cy, cx - r + 1, cy);
+    g.lineBetween(cx + r - 1, cy, cx + r + 5, cy);
+    // Live threat info first: the label plate under the scope is drawn
+    // before the dots and the edge marker, so a south marker can sit
+    // on top of the plate instead of being buried under it.
+    const info = this.labelInfo(st);
+    if (info) {
+      const label = info.dir + ': ' + info.count + ' / ' + info.total + ' HOSTILE' + (info.total > 1 ? 'S' : '');
+      const lw = label.length * 8 + 20;
+      S.panel(g, cx - lw / 2, 162, lw, 20, 0.9);
+    }
     const staticT = st.flags.surge && st.flags.surgeT < 5;
     if (staticT) {
       // Static speckle during the Surge.
@@ -58,15 +85,14 @@ B2031.Radar = {
     // v1.3: blinking red threat-direction marker on the scope edge,
     // pointing at the sector with the most live hostiles (same live
     // count as the radar label under the scope — see labelInfo).
-    const info = this.labelInfo(st);
     if (info) {
       const blink = 0.45 + 0.45 * Math.sin(time * 6);
       const mx = cx + Math.cos(info.angle) * (r + 4);
       const my = cy + Math.sin(info.angle) * (r + 4);
-      const px = Math.cos(info.angle), py = Math.sin(info.angle);
-      const ox = -py, oy = px;
+      const px2 = Math.cos(info.angle), py2 = Math.sin(info.angle);
+      const ox = -py2, oy = px2;
       g.fillStyle(0xe71d36, blink);
-      g.fillTriangle(mx + px * 10, my + py * 10, mx + ox * 8 - px * 4, my + oy * 8 - py * 4, mx - ox * 8 - px * 4, my - oy * 8 - py * 4);
+      g.fillTriangle(mx + px2 * 10, my + py2 * 10, mx + ox * 8 - px2 * 4, my + oy * 8 - py2 * 4, mx - ox * 8 - px2 * 4, my - oy * 8 - py2 * 4);
     }
   },
 
