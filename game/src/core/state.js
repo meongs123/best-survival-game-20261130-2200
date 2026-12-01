@@ -30,6 +30,7 @@ B2031.State = {
 
   create: function (mode, seed) {
     const C = B2031.Config;
+    const saved = B2031.Save.load();
     return {
       mode: mode || 'standard',   // standard | hardcore | blitz
       seed: seed,
@@ -46,7 +47,7 @@ B2031.State = {
         crafted: 0, craftedBy: {},
         buildingsLost: 0, nights: 0, rescue: 0,
       },
-      player: { x: 640, y: 470, aim: -Math.PI / 2, swingCd: 0, swingAnim: 0, torchT: 0, moving: false, face: 1 },
+      player: { x: 640, y: 470, aim: -Math.PI / 2, swingCd: 0, swingAnim: 0, torchT: 0, moving: false, face: 1, gender: saved.gender || 'male' },
       buildings: [],              // {kind,x,y,hp,maxHp,lit,fuel,level,on,angle,...}
       loot: [],                   // {kind,x,y,bob}
       enemies: [],                // {kind,x,y,hp,maxHp,state,atkCd,zigT,tx,ty,dead}
@@ -67,7 +68,7 @@ B2031.State = {
       callout: { txt: '', sub: '', t: 0 },
       ledger: [],                 // {day, clock, txt} — newest last, HUD shows last 4
       score: 0,
-      best: B2031.Save.load(),
+      best: saved,
     };
   },
 

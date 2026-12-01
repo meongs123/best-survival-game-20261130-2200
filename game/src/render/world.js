@@ -94,17 +94,12 @@ B2031.World = {
   _drawLoot: function (g, st, time) {
     for (const l of st.loot) {
       const bobY = Math.sin(l.bob) * 3;
-      const def = B2031.Gathering.KINDS.find(function (k) { return k.kind === l.kind; });
-      const color = def ? Phaser.Display.Color.HexStringToColor(def.color).color : 0xffffff;
       // Glow ring so pickups read at a glance, even in the dark.
       g.lineStyle(2, 0xffd166, 0.7 + 0.3 * Math.sin(time * 4 + l.bob));
       g.strokeCircle(l.x, l.y + bobY, 16);
-      g.fillStyle(color, 1);
-      g.lineStyle(2, 0x000000, 1);
-      if (l.kind === 'scrap') { g.fillRect(l.x - 9, l.y - 6 + bobY, 18, 12); g.strokeRect(l.x - 9, l.y - 6 + bobY, 18, 12); }
-      else if (l.kind === 'wood') { g.fillRect(l.x - 11, l.y - 4 + bobY, 22, 8); g.strokeRect(l.x - 11, l.y - 4 + bobY, 22, 8); }
-      else if (l.kind === 'wire') { g.strokeCircle(l.x, l.y + bobY, 9); g.fillCircle(l.x, l.y + bobY, 4); }
-      else { g.fillCircle(l.x, l.y + bobY, 9); g.strokeCircle(l.x, l.y + bobY, 9); }
+      // v1.2: a real vector icon for the item itself (icons.js) — the
+      // shape on the ground is the shape in the inventory slot.
+      B2031.Icons.draw(g, l.kind, l.x, l.y + bobY, 15, time);
     }
   },
 

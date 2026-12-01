@@ -31,6 +31,8 @@ B2031.HUD = {
     t.invCounts = [];
     for (let i = 0; i < 10; i++) t.invCounts.push(mk(0, 0, 10, '#ffffff', 'center'));
     t.medkit = mk(1248, 692, 12, '#2ec4b6', 'right');
+    // v1.2: the chosen survivor, so the menu gender pick is visible in-run.
+    t.survivor = mk(16, 180, 12, '#ffd166');
     t.hint = mk(16, 692, 12, '#8a8f9e');
     t.hint.setText('WASD MOVE · MOUSE AIM · CLICK SWING · E INTERACT');
     return t;
@@ -87,14 +89,21 @@ B2031.HUD = {
       g.fillStyle(0x05070f, 0.7); g.fillRect(x + 3, y, 46, 44);
       g.lineStyle(1, n > 0 ? 0x2ec4b6 : 0x3a3f52, 1);
       g.strokeRect(x + 3, y, 46, 44);
-      const col = Phaser.Display.Color.HexStringToColor(def.color).color;
-      g.fillStyle(col, 1);
-      g.fillCircle(x + 26, y + 15, 7);
-      g.lineStyle(1, 0x000000, 1); g.strokeCircle(x + 26, y + 15, 7);
+      // v1.2: the same vector icon as on the ground (icons.js), sized to
+      // read inside a 46x44 slot — shape, not a coloured dot.
+      B2031.Icons.draw(g, def.id, x + 26, y + 13, 12, st.time);
       texts.invCounts[i].setPosition(x + 26, y + 26);
       texts.invCounts[i].setText(def.label + ' ' + n);
       texts.invCounts[i].setColor(n > 0 ? '#ffffff' : '#5a5f70');
     }
+    // v1.2: survivor tag under the resource panel — the menu gender pick,
+    // visible in-run next to the sprite itself. Dark backing (same as the
+    // panel) so ground loot behind it can never wash the text out.
+    g.fillStyle(0x05070f, 0.62);
+    g.fillRect(8, 176, 250, 20);
+    g.lineStyle(1, 0x2ec4b6, 0.5);
+    g.strokeRect(8, 176, 250, 20);
+    texts.survivor.setText('SURVIVOR: ' + (st.player.gender === 'female' ? 'WANITA · TEAL JACKET' : 'PRIA · AMBER JACKET'));
     // Craft hotkey bar: 5 recipes, cost shown, red when unaffordable.
     const cw = 132, cx0 = 640 - (5 * cw) / 2;
     const SHORT = { scrap: 'SCR', wood: 'WD', wire: 'WR', cloth: 'CL', cell: 'CELL' };

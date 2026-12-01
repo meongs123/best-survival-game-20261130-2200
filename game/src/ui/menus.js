@@ -35,14 +35,18 @@ B2031.Menus = {
     const t4 = mk(640, 330, 15, '#ffd166', 'center');
     t4.setText('[1] STANDARD — survive to Day 5, rescue by beacon\n[2] HARDCORE — drain x1.5, no pause\n[3] BLITZ 3-MIN — 180 seconds, pure score, no rescue');
     const t5 = mk(640, 404, 14, '#ffffff', 'center');
-    t5.setText('H — HOW TO PLAY      C — RECIPE GUIDE');
+    t5.setText('G — SURVIVOR: PRIA / WANITA      H — HOW TO PLAY      C — RECIPE GUIDE');
     const best = st.best;
     const t6 = mk(640, 440, 13, '#8a8f9e', 'center');
     t6.setText(best.score > 0 ? 'BEST SCORE ' + best.score + ' · BEST ' + best.days + ' DAYS' : 'NO RUNS YET — THE GRID IS WAITING');
     const t7 = mk(640, 500, 13, '#8a8f9e', 'center');
     t7.setText('WASD MOVE · MOUSE AIM · CLICK SWING · E INTERACT · Q EAT · F DRINK');
-    m.add([t1, t2, t3, t4, t5, t6, t7]);
+    // v1.2: live gender pick — updated every frame by sync() below.
+    const t8 = mk(640, 468, 14, '#ffd166', 'center');
+    t8.setText('');
+    m.add([t1, t2, t3, t4, t5, t6, t7, t8]);
     out.menu = m;
+    out.genderLine = t8;
 
     // ---- Pause ----
     const p = scene.add.container(0, 0); p.setDepth(40);
@@ -74,7 +78,7 @@ B2031.Menus = {
       'THE TRADE: light keeps Sanity up but draws looters.\n' +
       'Dirty water can be drunk raw (-health) or boiled at a fire.\n' +
       'Raw meat can be eaten raw (-health) or cooked at a fire.');
-    const h3 = mk(280, 420, 14, '#ffd166');
+    const h3 = mk(280, 448, 14, '#ffd166');
     h3.setText(
       'RECIPES — 1 CAMPFIRE 4 Wood+2 Scrap · 2 SOLAR 6 Scrap+4 Wire\n' +
       '3 BEACON 8 Scrap+6 Wire+2 Cell · 4 BARRICADE 5 Scrap+2 Wood\n' +
@@ -95,5 +99,11 @@ B2031.Menus = {
     overlays.menu.setVisible(!!st.flags.showMenu && !st.flags.showRecipes);
     overlays.pause.setVisible(!!st.flags.showPause && !st.flags.showMenu);
     overlays.help.setVisible(!!st.flags.showRecipes);
+    // v1.2: the gender line always shows the live pick (menu + in-run save).
+    if (overlays.genderLine) {
+      overlays.genderLine.setText(st.player.gender === 'female'
+        ? 'SURVIVOR: WANITA — TEAL JACKET · LONG HAIR · PONYTAIL  (press G to change)'
+        : 'SURVIVOR: PRIA — AMBER JACKET · SHORT HAIR  (press G to change)');
+    }
   },
 };

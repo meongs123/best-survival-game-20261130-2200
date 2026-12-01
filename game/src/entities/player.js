@@ -124,52 +124,23 @@ B2031.Player = {
     }
   },
 
-  // Big bold-outline survivor: amber jacket, helmet, crowbar toward the aim.
-  // v1.1: drawn 1.4x around the player centre (QA B2 — ~48 px was too
-  // small at contact-sheet size). Collision / speed are unchanged.
+  // v1.2: a real human survivor (sprites.js) — head, hair, jacket,
+  // trousers, shoes, backpack, crowbar toward the aim, walk + swing
+  // animation. Gender comes from the menu pick (st.player.gender) and is
+  // visibly different: PRIA = amber jacket + short hair, broader shoulders;
+  // WANITA = teal jacket + long hair + ponytail, slimmer build. Drawn 1.4x
+  // around the player centre, as before. Collision / speed are unchanged.
   draw: function (g, st, time) {
     const p = st.player;
-    g.save();
-    g.translateCanvas(p.x, p.y); g.scaleCanvas(1.4, 1.4); g.translateCanvas(-p.x, -p.y);
-    const walk = p.moving ? Math.sin(time * 11) * 4 : 0;
-    // Shadow.
-    g.fillStyle(0x000000, 0.35);
-    g.fillEllipse(p.x, p.y + 24, 44, 12);
-    // Legs.
-    g.fillStyle(0x2b2f3d, 1);
-    g.lineStyle(2, 0x000000, 1);
-    g.fillRect(p.x - 12, p.y + 8 + walk, 9, 16);
-    g.fillRect(p.x + 3, p.y + 8 - walk, 9, 16);
-    // Torso: amber jacket, black 3px outline.
-    g.fillStyle(0xff9f1c, 1);
-    g.lineStyle(3, 0x000000, 1);
-    g.fillRoundedRect(p.x - 17, p.y - 16, 34, 28, 8);
-    g.strokeRoundedRect(p.x - 17, p.y - 16, 34, 28, 8);
-    // Reflective stripe.
-    g.fillStyle(0xffd166, 1);
-    g.fillRect(p.x - 17, p.y - 4, 34, 5);
-    // Head + helmet.
-    g.fillStyle(0xe8b98a, 1);
-    g.fillCircle(p.x, p.y - 26, 11);
-    g.lineStyle(2, 0x000000, 1); g.strokeCircle(p.x, p.y - 26, 11);
-    g.fillStyle(0x2ec4b6, 1);
-    g.fillEllipse(p.x, p.y - 30, 24, 10);
-    g.lineStyle(2, 0x000000, 1); g.strokeEllipse(p.x, p.y - 30, 24, 10);
-    // Crowbar arm toward the aim + swing arc.
-    const ax = p.x + Math.cos(p.aim) * 22, ay = p.y - 4 + Math.sin(p.aim) * 22;
-    g.lineStyle(4, 0x6a6f82, 1);
-    g.lineBetween(p.x, p.y - 6, ax + Math.cos(p.aim) * 16, ay + Math.sin(p.aim) * 16);
-    if (p.swingAnim > 0) {
-      g.lineStyle(3, 0xffffff, 0.85);
-      g.beginPath();
-      g.arc(p.x, p.y, 62, p.aim - 0.9, p.aim + 0.9, false);
-      g.strokePath();
-    }
-    // Torch glow marker when a torch is lit.
-    if (p.torchT > 0) {
-      g.fillStyle(0xffd166, 0.8 + 0.2 * Math.sin(time * 6));
-      g.fillCircle(p.x - 20, p.y - 10, 4);
-    }
-    g.restore();
+    const walk = p.moving ? Math.sin(time * 11) : 0;
+    B2031.Sprites.drawHuman(g, {
+      x: p.x, y: p.y, scale: 1.4,
+      gender: p.gender || 'male',
+      jacket: p.gender === 'female' ? 0x2ec4b6 : 0xff9f1c,
+      pants: 0x2b2f3d, skin: 0xe8b98a, hair: p.gender === 'female' ? 0x4a2a18 : 0x2b2118,
+      walk: walk, aim: p.aim, weapon: 'crowbar',
+      backpack: true, stripe: true, swingAnim: p.swingAnim,
+      torch: p.torchT > 0, time: time,
+    });
   },
 };

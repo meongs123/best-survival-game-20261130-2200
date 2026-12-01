@@ -225,6 +225,16 @@ window.B2031 = window.B2031 || {};
       kb.on('keydown-ESC', function () { self._onEsc(); });
       kb.on('keydown-C', function () { self._toggleHelp(); });
       kb.on('keydown-H', function () { self._toggleHelp(); });
+      // v1.2: G toggles the survivor gender on the main menu only. The
+      // pick is saved (Save.setGender) and read by State.create, so it
+      // survives restarts and shows in the sprite + HUD tag in-run.
+      kb.on('keydown-G', function () {
+        var st = self.state;
+        if (!st.flags.showMenu || self.frozen) return;
+        var next = st.player.gender === 'female' ? 'male' : 'female';
+        st.player.gender = next;
+        B2031.Save.setGender(next);
+      });
       // Menu mode select (event-driven: a polled checkDown can miss a fast
       // keypress when frames are throttled, e.g. in a background tab).
       kb.on('keydown-ONE', function () { if (self.state.flags.showMenu) startRun(self, 'standard', (Math.random() * 1e9) | 0); });
@@ -326,7 +336,7 @@ window.B2031 = window.B2031 || {};
         this.calloutBig.setText(''); this.calloutSmall.setText('');
         for (var i = 0; i < this.ledgerLines.length; i++) this.ledgerLines[i].setText('');
         this.hud.clock.setText(''); this.hud.gridLoad.setText(''); this.hud.objective.setText(''); this.hud.rescue.setText('');
-        this.hud.prompt.setText(''); this.hud.medkit.setText(''); this.hud.hint.setText('');
+        this.hud.prompt.setText(''); this.hud.medkit.setText(''); this.hud.hint.setText(''); this.hud.survivor.setText('');
         for (var j = 0; j < 6; j++) { this.hud.resLabels[j].setText(''); this.hud.resValues[j].setText(''); }
         for (var k = 0; k < 5; k++) { this.hud.craftLabels[k].setText(''); this.hud.craftCosts[k].setText(''); }
         for (var m = 0; m < 10; m++) this.hud.invCounts[m].setText('');

@@ -37,72 +37,42 @@ B2031.Enemies = {
     }
   },
 
+  // v1.2: looters are visibly human and varied — the variant is derived
+  // from the spawn position (a hash, NOT rng: no RNG stream is consumed,
+  // so waves and determinism are untouched). Three looks: (0) hooded man
+  // with a mask + crowbar, (1) woman with long hair + cap + pipe,
+  // (2) man with a cap + crowbar. Dull jackets — never the player's bright
+  // amber/teal — so the player still reads as the player.
+  _LOOTER_LOOKS: [
+    { gender: 'male',   jacket: 0x4a5a3a, hood: true,  hoodColor: 0x3a2f28, mask: true,  weapon: 'crowbar', skin: 0xc9a06a, hair: 0x1a1210 },
+    { gender: 'female', jacket: 0x5a3a5a, hood: false, hat: true,  hatColor: 0x3a2a4a,  mask: false, weapon: 'pipe',    skin: 0xd9a986, hair: 0x3a1e10 },
+    { gender: 'male',   jacket: 0x6a4a2f, hood: false, hat: true,  hatColor: 0x4a3a2a,  mask: true,  weapon: 'crowbar', skin: 0xb98a5e, hair: 0x241a12 },
+  ],
+
   _looter: function (g, e, time) {
     // v1.1: drawn 1.4x around the enemy centre (QA B2 — figures too small
     // at contact-sheet size). Collision / AI ranges are unchanged.
-    g.save();
-    g.translateCanvas(e.x, e.y); g.scaleCanvas(1.4, 1.4); g.translateCanvas(-e.x, -e.y);
-    const walk = e.moving ? Math.sin(time * 8 + e.x * 0.05) * 3 : 0;
-    const body = e.flash > 0 ? 0xffffff : 0xe07a2f; // white burst on hit
-    g.fillStyle(0x000000, 0.35); g.fillEllipse(e.x, e.y + 26, 40, 10);
-    // Legs: dark trousers.
-    g.fillStyle(e.flash > 0 ? 0xffffff : 0x2b2f3d, 1);
-    g.fillRect(e.x - 11, e.y + 10 + walk, 8, 16);
-    g.fillRect(e.x + 3, e.y + 10 - walk, 8, 16);
-    // Torso: tattered orange jacket, black outline.
-    g.fillStyle(body, 1);
-    g.lineStyle(3, 0x000000, 1);
-    g.fillRoundedRect(e.x - 15, e.y - 16, 30, 28, 7);
-    g.strokeRoundedRect(e.x - 15, e.y - 16, 30, 28, 7);
-    // Head + hood shadow.
-    g.fillStyle(e.flash > 0 ? 0xffffff : 0xc9a06a, 1);
-    g.fillCircle(e.x, e.y - 26, 10);
-    g.lineStyle(2, 0x000000, 1); g.strokeCircle(e.x, e.y - 26, 10);
-    g.fillStyle(0x3a2f28, 1); g.fillEllipse(e.x, e.y - 30, 22, 8);
-    // Crowbar in hand, angled down.
-    g.lineStyle(4, 0x6a6f82, 1);
-    g.lineBetween(e.x + 12, e.y - 4, e.x + 24, e.y + 14);
-    // His little torch: a dot of light in the dark.
-    g.fillStyle(0xffd166, 0.9); g.fillCircle(e.x - 14, e.y - 6, 3);
-    g.restore();
+    const v = (Math.abs(Math.floor(e.x * 7 + e.y * 13)) % 3);
+    const look = this._LOOTER_LOOKS[v];
+    const walk = e.moving ? Math.sin(time * 8 + e.x * 0.05) : 0;
+    B2031.Sprites.drawHuman(g, {
+      x: e.x, y: e.y, scale: 1.4,
+      gender: look.gender, jacket: look.jacket, pants: 0x2b2f3d,
+      skin: look.skin, hair: look.hair,
+      walk: walk, aim: Math.atan2(470 - e.y, 640 - e.x), // looters face the base
+      weapon: look.weapon, hood: look.hood, hoodColor: look.hoodColor,
+      hat: look.hat, hatColor: look.hatColor, mask: look.mask,
+      flash: e.flash > 0, time: time,
+    });
   },
 
   _hound: function (g, e, time) {
-    // v1.1: drawn 1.4x; body is slate blue-grey (was near-black 0x14161f,
-    // invisible at night) with a cyan rim, bigger eyes + white glints, so
-    // the hound reads as a dog, not a black blob with 2 dots.
-    g.save();
-    g.translateCanvas(e.x, e.y); g.scaleCanvas(1.4, 1.4); g.translateCanvas(-e.x, -e.y);
-    const run = e.moving ? Math.sin(time * 14 + e.x * 0.08) * 4 : 0;
-    const body = e.flash > 0 ? 0xffffff : 0x2a3049;
-    g.fillStyle(0x000000, 0.35); g.fillEllipse(e.x, e.y + 12, 64, 12);
-    // Body: low slate silhouette with a cyan rim-light.
-    g.fillStyle(body, 1);
-    g.lineStyle(3, 0x000000, 1);
-    g.fillEllipse(e.x, e.y, 46, 20);
-    g.strokeEllipse(e.x, e.y, 46, 20);
-    g.lineStyle(2, 0x2ec4b6, 0.85);
-    g.beginPath(); g.arc(e.x, e.y, 24, Math.PI * 1.15, Math.PI * 1.85, false); g.strokePath();
-    // Head + snout, facing the player (left or right by position).
-    const dir = e.x < 640 ? 1 : -1;
-    g.fillStyle(body, 1);
-    g.fillCircle(e.x + dir * 24, e.y - 10, 12);
-    g.lineStyle(2, 0x000000, 1); g.strokeCircle(e.x + dir * 24, e.y - 10, 12);
-    g.fillStyle(body, 1); g.fillTriangle(e.x + dir * 30, e.y - 14, e.x + dir * 40, e.y - 8, e.x + dir * 30, e.y - 4);
-    // Ears.
-    g.fillTriangle(e.x + dir * 18, e.y - 20, e.x + dir * 22, e.y - 30, e.x + dir * 26, e.y - 20);
-    // Cyan eyes — bigger now, with white glints.
-    g.fillStyle(0x2ec4b6, 1);
-    g.fillCircle(e.x + dir * 27, e.y - 12, 4);
-    g.fillCircle(e.x + dir * 20, e.y - 12, 4);
-    g.fillStyle(0xffffff, 1);
-    g.fillCircle(e.x + dir * 27, e.y - 13, 1.6);
-    g.fillCircle(e.x + dir * 20, e.y - 13, 1.6);
-    // Legs + tail.
-    g.lineStyle(4, body, 1);
-    g.lineBetween(e.x - 16, e.y + 8, e.x - 16, e.y + 16 + run);
-    g.lineBetween(e.x + 16, e.y + 8, e.x + 16, e.y + 16 - run);
-    g.lineBetween(e.x - dir * 22, e.y - 4, e.x - dir * 34, e.y - 14 - run);
-    g.restore();
+    // v1.2: hunched quadruped with shaggy fur, red rim-light and glowing
+    // RED eyes (was slate + cyan rim/eyes — too close to the player's teal).
+    // Drawn 1.4x; body, speed and AI are unchanged.
+    B2031.Sprites.drawHound(g, {
+      x: e.x, y: e.y, scale: 1.4,
+      moving: e.moving, flash: e.flash > 0, time: time,
+    });
   },
 };
