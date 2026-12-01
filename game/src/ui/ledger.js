@@ -14,7 +14,9 @@ B2031.Ledger = {
     g.setDepth(30);
     const lines = [];
     for (let i = 0; i < 4; i++) {
-      const t = scene.add.text(16, 536 + i * 18, '', { fontFamily: 'monospace', fontSize: '12px', color: '#d8cdb2' });
+      // G7: 11px (was 12px) — ledger glyphs are the longest text block
+      // on the HUD; 11px monospace stays legible at 720p.
+      const t = scene.add.text(16, 536 + i * 18, '', { fontFamily: 'monospace', fontSize: '11px', color: '#d8cdb2' });
       t.setDepth(30);
       lines.push(t);
     }

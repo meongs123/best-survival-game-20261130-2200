@@ -14,15 +14,17 @@ B2031.Radar = {
     const C = B2031.Config;
     const S = B2031.HudStyle;
     const cx = this.X, cy = this.Y, r = this.R;
-    // Brass case: dark well, 3px brass rim, pale hairline inside it.
-    g.fillStyle(S.WOOD_DK, 0.92);
+    // Brass case: dark well, 3px brass rim. G7: well + face are opaque
+    // (were 0.92 — terrain bled through the whole scope disc) and the
+    // pale hairline ring inside the rim is gone; the range rings +
+    // crosshair + cardinal ticks stay — thin flat lines, cheap, and
+    // they are the scope's face.
+    g.fillStyle(S.WOOD_DK, 1);
     g.fillCircle(cx, cy, r + 5);
     g.lineStyle(3, S.BRASS, 0.95);
     g.strokeCircle(cx, cy, r + 4);
-    g.lineStyle(1, S.BRASS_LT, 0.5);
-    g.strokeCircle(cx, cy, r + 1);
     // Smoked-glass face with faint brass range rings + crosshair.
-    g.fillStyle(0x120c06, 0.92);
+    g.fillStyle(0x120c06, 1);
     g.fillCircle(cx, cy, r - 2);
     g.lineStyle(1, S.BRASS, 0.16);
     g.strokeCircle(cx, cy, r / 2);
