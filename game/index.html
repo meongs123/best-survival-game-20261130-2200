@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BLACKOUT 2031: Grid Collapse</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; padding: 0; background: #05070f; height: 100%; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<!-- Scripts live at the end of <body> on purpose: Phaser needs document.body
+     to exist when the Game is constructed (parent: document.body), and a
+     <head> script runs before <body> exists, leaving the canvas unattached. -->
+<script src="./vendor/phaser.min.js"></script>
+<script src="./src/core/rng.js"></script>
+<script src="./src/core/config.js"></script>
+<script src="./src/core/state.js"></script>
+<script src="./src/core/save.js"></script>
+<script src="./src/systems/clock.js"></script>
+<script src="./src/systems/weather.js"></script>
+<script src="./src/systems/survival.js"></script>
+<script src="./src/systems/gathering.js"></script>
+<script src="./src/systems/crafting.js"></script>
+<script src="./src/systems/building.js"></script>
+<script src="./src/systems/combat.js"></script>
+<script src="./src/systems/ai.js"></script>
+<script src="./src/systems/waves.js"></script>
+<script src="./src/render/world.js"></script>
+<script src="./src/render/lighting.js"></script>
+<script src="./src/render/particles.js"></script>
+<script src="./src/entities/player.js"></script>
+<script src="./src/entities/enemies.js"></script>
+<script src="./src/ui/hud.js"></script>
+<script src="./src/ui/callouts.js"></script>
+<script src="./src/ui/radar.js"></script>
+<script src="./src/ui/ledger.js"></script>
+<script src="./src/ui/menus.js"></script>
+<script src="./src/ui/summary.js"></script>
+<script src="./src/main.js"></script>
+</body>
+</html>
