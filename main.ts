@@ -36,6 +36,17 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 
+// Build + startup metadata for this entry: display name, version, build
+// label, entrypoint file and runtime. Referenced by the packaging log
+// below so the log always names the build it actually packaged.
+const BLACKOUT_2031_CONFIG = {
+  displayName: 'BLACKOUT 2031: Grid Collapse',
+  version: '1.3.1',
+  buildLabel: 'v1.3.1-main-ts-fix',
+  entrypoint: 'main.ts',
+  runtime: 'node22',
+};
+
 function copyTree(src: string, dst: string): void {
   mkdirSync(dst, { recursive: true });
   cpSync(src, dst, { recursive: true });
@@ -94,7 +105,7 @@ if (problems.length > 0) {
 } else {
   try {
     writeFileSync(join(outDir, 'dossier.json'), buildDossier(outDir, caps));
-    console.log(`BLACKOUT 2031 packaged: game/ + screenshots/ + dossier.json in ${outDir}`);
+    console.log(`${BLACKOUT_2031_CONFIG.displayName} v${BLACKOUT_2031_CONFIG.version} packaged: game/ + screenshots/ + dossier.json in ${outDir}`);
   } catch (err) {
     if (err instanceof DossierError) {
       console.error(`dossier refused: ${err.message}`);
