@@ -279,7 +279,10 @@ window.B2031 = window.B2031 || {};
 
     _onEsc: function () {
       var st = this.state;
-      if (this.frozen || st.flags.showMenu || st.flags.over) return;
+      if (this.frozen || st.flags.over) return;
+      // K1: Esc on the main menu closes the help panel (if open) and
+      // returns to the menu itself — it never starts a run.
+      if (st.flags.showMenu) { if (st.flags.showRecipes) st.flags.showRecipes = false; return; }
       if (st.flags.showRecipes) { st.flags.showRecipes = false; st.flags.showPause = false; return; }
       if (st.mode === 'hardcore') { st.flags.showRecipes = true; return; } // no pause in Hardcore
       st.flags.showPause = !st.flags.showPause;
@@ -287,7 +290,11 @@ window.B2031 = window.B2031 || {};
 
     _toggleHelp: function () {
       var st = this.state;
-      if (this.frozen || st.flags.showMenu) return;
+      if (this.frozen) return;
+      // K1: H/C also work from the main menu — open the help panel over
+      // the menu. Esc/C closes it back to the menu (see _onEsc). In-run
+      // behaviour is unchanged.
+      if (st.flags.showMenu) { st.flags.showRecipes = !st.flags.showRecipes; return; }
       st.flags.showRecipes = !st.flags.showRecipes;
       if (st.mode !== 'hardcore') st.flags.showPause = st.flags.showRecipes;
     },
@@ -351,10 +358,15 @@ window.B2031 = window.B2031 || {};
     _simulate: function (dt) {
       var st = this.state;
       // Clock first: phase changes drive announcements, waves, win/lose.
+      // M2: snapshot the day before the clock runs — at t=180 the
+      // dawn→day rollover bumps day to 2 in the same tick Blitz ends,
+      // and no Day 2 was ever played.
+      var dayBeforeClock = st.day;
       var left = B2031.Clock.update(st, dt);
       // v1.1 R1: Blitz ends at t=180 with a score screen — it is a 3-minute
       // mode, not a shorter Standard run.
       if (st.mode === 'blitz' && st.time >= 180 && !st.flags.over) {
+        st.day = dayBeforeClock;
         this._blitzEnd(st);
         return;
       }

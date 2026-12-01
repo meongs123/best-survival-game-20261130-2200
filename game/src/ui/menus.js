@@ -89,9 +89,11 @@ B2031.Menus = {
   },
 
   // Which overlay is visible, given the state flags.
+  // K1: the help panel may sit over the main menu (showRecipes while
+  // showMenu) — the menu hides underneath until the panel closes.
   sync: function (overlays, st) {
-    overlays.menu.setVisible(!!st.flags.showMenu);
+    overlays.menu.setVisible(!!st.flags.showMenu && !st.flags.showRecipes);
     overlays.pause.setVisible(!!st.flags.showPause && !st.flags.showMenu);
-    overlays.help.setVisible(!!st.flags.showRecipes && !st.flags.showMenu);
+    overlays.help.setVisible(!!st.flags.showRecipes);
   },
 };
