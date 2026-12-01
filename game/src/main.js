@@ -237,7 +237,9 @@ window.B2031 = window.B2031 || {};
           this.firePrompt.setVisible(true);
         } else this.firePrompt.setVisible(false);
         const ri = B2031.Radar.labelInfo(st);
-        this.radarLabel.setText(ri ? ri.dir + ': ' + ri.count + ' HOSTILE' + (ri.count > 1 ? 'S' : '') : '');
+        // v1.3-fix (Red Team K2): show sector count AND total live
+        // hostiles — 'E: 3 HOSTILES' hid the 3 more coming from the west.
+        this.radarLabel.setText(ri ? ri.dir + ': ' + ri.count + ' / ' + ri.total + ' HOSTILE' + (ri.total > 1 ? 'S' : '') : '');
       } else {
         this.calloutBig.setText(''); this.calloutSmall.setText('');
         this.firePrompt.setVisible(false);

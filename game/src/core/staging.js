@@ -36,6 +36,12 @@ B2031.Staging = {
       // v1.3: campfire 1 at (575,478) — 65 px from the player, inside the
       // 70 px interact radius, so the [F] COOK MEAT prompt is live; the
       // staged '-22' floater is the turret's real damage on its target.
+      // v1.3-fix (Red Team K3): player y 470->489 — verified distances:
+      // fire 1 = 65.9 px (< 70, [F] stays live), shelter = 109 px
+      // (> 100, E no longer offers the shelter upgrade, so E also cooks),
+      // and 109 < 110 keeps insideShelter true, so WARMING stays +3.3.
+      // (y=490 would put the shelter at exactly 110 px, and
+      // insideShelter is a strict < 110 — WARMING would drop to +2.3.)
       st.day = 2; st.phase = 'night'; st.phaseT = 41; st.clockMin = 23 * 60 + 41;
       st.res = { health: 78, hunger: 64, thirst: 58, warmth: 71, battery: 34, sanity: 66 };
       st.inv = { scrap: 8, wood: 6, wire: 4, cloth: 3, dirty: 2, canned: 2, meat: 1, cell: 1, cooked: 1, boiled: 1, medkit: 1, torch: 0 };
@@ -48,7 +54,7 @@ B2031.Staging = {
       building('barricade', 880, 455, { hp: 100 });
       building('barricade', 755, 585, { hp: 100 });
       building('beacon', 556, 400, { hp: 120, maxHp: 120 });
-      st.player.x = 640; st.player.y = 470; st.player.aim = 0.15;
+      st.player.x = 640; st.player.y = 489; st.player.aim = 0.15;
       enemy('looter', 940, 400, 60); enemy('looter', 985, 470, 42); enemy('looter', 920, 540, 60); enemy('looter', 1020, 505, 60);
       enemy('hound', 860, 435, 40); enemy('hound', 1050, 600, 40);
       st.loot.push({ kind: 'scrap', x: 700, y: 540, bob: 1 });

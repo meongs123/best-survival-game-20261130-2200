@@ -34,12 +34,14 @@ B2031.StatusEffects = {
     return r;
   },
   // Health regen active? Same gate as Survival.update: lit fire nearby
-  // and every vital above 25 (and health not already full).
+  // and every vital above 25 (and health not already full) — AND no
+  // vital at zero: survival.js drains -0.8 HP/s at sanity 0, which
+  // cancels regen, so a pill claiming +0.6 would lie (Red Team K1).
   healing: function (st) {
     const r = st.res;
     return r.health < 100
       && B2031.Survival.nearFire(st, 3 * B2031.Config.PX_PER_M)
-      && r.hunger > 25 && r.thirst > 25 && r.warmth > 25;
+      && r.hunger > 25 && r.thirst > 25 && r.warmth > 25 && r.sanity > 0;
   },
   // Solar charge rate right now (0 at night, or with no panel built).
   solarRate: function (st) {
@@ -61,9 +63,13 @@ B2031.StatusEffects = {
     const wr = this.warmthRate(st);
     if (wr > 0) out.push({ row: 3, txt: 'WARMING +' + wr.toFixed(1) + '/s', color: '#ff9f1c' });
     else if (r.warmth <= 0) out.push({ row: 3, txt: 'FREEZING -' + D.healthPerZeroVital.toFixed(1) + ' HP/s', color: '#e71d36' });
-    if (r.battery < C.LOW_POWER_BELOW) out.push({ row: 4, txt: 'LOW POWER - TURRET -30%', color: '#ffd166' });
+    // v1.3-fix (Red Team K1): the turret pills name a turret effect, so
+    // they only show when a turret actually exists — before this fix they
+    // claimed -30% / OFFLINE with no turret built at all.
+    const hasTurret = st.buildings.some(function (b) { return b.kind === 'turret'; });
+    if (hasTurret && r.battery < C.LOW_POWER_BELOW) out.push({ row: 4, txt: 'LOW POWER - TURRET -30%', color: '#ffd166' });
     else { const sr = this.solarRate(st); if (sr > 0) out.push({ row: 4, txt: 'SOLAR +' + sr.toFixed(0) + '/s', color: '#2ec4b6' }); }
-    if (r.battery <= 10) out.push({ row: 4, txt: 'TURRET OFFLINE <=10%', color: '#e71d36' });
+    if (hasTurret && r.battery <= 10) out.push({ row: 4, txt: 'TURRET OFFLINE <=10%', color: '#e71d36' });
     if (r.sanity < C.PARANOIA_BELOW) {
       out.push({ row: 5, txt: r.sanity < C.SANITY_HALLUC_BELOW ? 'PARANOIA - PICKUP -25% - SHADOWS' : 'PARANOIA - SHADOWS STIR', color: '#b388ff' });
     }
