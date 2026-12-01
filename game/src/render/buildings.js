@@ -2,6 +2,9 @@
 // world.js (v1.3 modularity audit) with no visual or gameplay change.
 // Age of Empires II pre-rendered-3D style: directional shading, textured
 // surfaces, 3D-tilted boxes and soft contact shadows.
+// v2.0: every structure also casts a soft directional drop shadow to the
+// south-east (light from the north-west, Iso.castShadow), matching the
+// baked terrain shadows — the buildings sit ON the diorama, not on it.
 window.B2031 = window.B2031 || {};
 
 B2031.Buildings = {
@@ -16,6 +19,8 @@ B2031.Buildings = {
 
   _shelter: function (g, b, time) {
     const A = B2031.AoE;
+    // v2.0: directional drop shadow, south-east of the footprint.
+    B2031.Iso.castShadow(g, b.x, b.y + 46, 82, 15, 0.45);
     // Contact shadow + base slab with a 3D-tilted edge.
     A.contactShadow(g, b.x, b.y + 46, 82, 15, 0.5);
     A.isoBox(g, b.x - 78, b.y - 40, 156, 92, 8, 0x3a3f52);
@@ -93,6 +98,7 @@ B2031.Buildings = {
   _campfire: function (g, b, time) {
     const A = B2031.AoE;
     const flick = 1 + 0.18 * Math.sin(time * 9 + b.x);
+    B2031.Iso.castShadow(g, b.x, b.y + 16, 30, 7, 0.4);
     A.contactShadow(g, b.x, b.y + 16, 30, 7, 0.5);
     // Stone ring: shaded domes, lit tops.
     for (let i = 0; i < 7; i++) {
@@ -125,6 +131,7 @@ B2031.Buildings = {
 
   _solar: function (g, b, time) {
     const A = B2031.AoE;
+    B2031.Iso.castShadow(g, b.x, b.y + 22, 48, 9, 0.4);
     // v1.1: bright teal panel (was near-black navy 0x14202c, invisible at
     // night) + thick cyan grid + big glowing LED, so the built generator
     // reads as a machine, not as roof decoration.
@@ -172,6 +179,7 @@ B2031.Buildings = {
 
   _beacon: function (g, b, time) {
     const A = B2031.AoE;
+    B2031.Iso.castShadow(g, b.x, b.y + 22, 36, 7, 0.4);
     // v1.1: taller mast, bigger dish, pulsing signal arcs + bright beacon
     // light, so it reads as a radio beacon, not a street lamp.
     A.contactShadow(g, b.x, b.y + 22, 36, 7, 0.5);
@@ -204,6 +212,7 @@ B2031.Buildings = {
   _barricade: function (g, b, time) {
     const A = B2031.AoE;
     const frac = Math.max(0, b.hp / b.maxHp);
+    B2031.Iso.castShadow(g, b.x, b.y + 14, 30, 5, 0.4);
     A.contactShadow(g, b.x, b.y + 14, 30, 5, 0.5);
     // Crossed planks: shaded timber bars with grain + nail heads.
     A.bar(g, b.x - 24, b.y - 12, b.x + 24, b.y + 10, 8, 0x8a6a3f);
@@ -226,6 +235,7 @@ B2031.Buildings = {
 
   _turret: function (g, b, time) {
     const A = B2031.AoE;
+    B2031.Iso.castShadow(g, b.x, b.y + 16, 36, 7, 0.4);
     // v1.1: ~1.4x bigger body, firing cone alpha 0.08 -> 0.30 with edge
     // lines, longer barrel, big status lamp + halo — the turret must read
     // as a turret without knowing the sprite first.

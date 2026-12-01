@@ -47,6 +47,11 @@ window.B2031 = window.B2031 || {};
       this.skyG = this.add.graphics().setDepth(22);
       this.dynG = this.add.graphics().setDepth(5);
       this.lighting = B2031.Lighting.create(this);
+      // v2.0 isometric overhaul: the scene exposes the iso projection
+      // (render-time only — gameplay coords stay plain screen space);
+      // the baked terrain is drawn by World.drawStatic below, and the
+      // layered night lighting is built by Lighting.create above.
+      this.iso = B2031.Iso;
       this.hudG = this.add.graphics().setDepth(30);
       this.radarG = this.add.graphics().setDepth(30);
       this.hud = B2031.HUD.create(this);

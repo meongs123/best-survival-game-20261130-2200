@@ -1,41 +1,25 @@
-// world.js — draws the dead city block (§2.9): roads, dead cars, a vending
-// machine, roof solar panels, rubble. Age of Empires II pre-rendered-3D
-// style (v1.2 restyle): directional shading, textured surfaces, 3D-tilted
-// boxes and soft contact shadows — no flat fills, no thick cartoon
-// outlines. No image assets, so the game stays 0-network. Static layer is
-// drawn once; buildings/loot/enemies live on the dynamic layer in main.js
-// because they change every frame.
+// world.js — draws the dead city block (§2.9), BLACKOUT 2031 v2.0.
+//
+// v2.0: the ground itself is no longer drawn here. The flat 90° top-down
+// asphalt slab, slab-joint grid and dashed road centrelines are gone —
+// render/terrain.js bakes an isometric diorama ground (diamond tiles,
+// diagonal roads, dead trees, palisades, rubble) once per run, and this
+// file draws the vector set dressing ON TOP of it: dead cars, the vending
+// machine, roof solar panels, street lamps. Age of Empires II
+// pre-rendered-3D style: directional shading, textured surfaces,
+// 3D-tilted boxes and soft contact shadows — no flat fills, no thick
+// cartoon outlines. No image assets, so the game stays 0-network.
+// Static layer is drawn once; buildings/loot/enemies live on the dynamic
+// layer in main.js because they change every frame.
 window.B2031 = window.B2031 || {};
 
 B2031.World = {
-  // Fixed set dressing, positioned once per run (seeded jitter only).
+  // Fixed set dressing, positioned once per run. The baked terrain
+  // (terrain.js) already drew the ground, roads, trees and fences from
+  // the run seed; `rng` stays in the signature for the staging callers.
   drawStatic: function (g, st, rng) {
     const A = B2031.AoE;
-    const C = B2031.Config;
-    // Ground: dead asphalt with a faint grid of paving-slab joints.
-    g.fillStyle(0x232733, 1);
-    g.fillRect(0, 0, C.W, C.H);
-    // (No full-screen speckle: it cost ~30 KB of PNG per shot. Ground
-    // texture comes from the slab joints, roads, kerbs and rubble.)
-    g.lineStyle(1, 0x2e3342, 1);
-    for (let x = 0; x < C.W; x += 80) g.lineBetween(x, 0, x, C.H);
-    for (let y = 0; y < C.H; y += 80) g.lineBetween(0, y, C.W, y);
-    // Roads: horizontal + vertical, dark asphalt with a sunlit kerb edge
-    // and dashed centre lines.
-    g.fillStyle(0x191c26, 1);
-    g.fillRect(0, 300, C.W, 110);
-    g.fillRect(300, 0, 110, C.H);
-    g.lineStyle(1.5, 0x3a3f52, 0.8);
-    g.lineBetween(0, 300, C.W, 300); g.lineBetween(0, 410, C.W, 410);
-    g.lineBetween(300, 0, 300, C.H); g.lineBetween(410, 0, 410, C.H);
-    g.lineStyle(3, 0x8a8f9e, 0.55);
-    for (let x = 20; x < C.W; x += 64) g.lineBetween(x, 352, x + 34, 352);
-    for (let y = 20; y < C.H; y += 64) g.lineBetween(352, y, 352, y + 34);
-    // Sidewalk kerbs around the central plaza.
-    g.lineStyle(2, 0x3a3f52, 1);
-    g.strokeRect(430, 210, 420, 320);
-    g.lineStyle(1, 0x565e78, 0.6);
-    g.strokeRect(432, 212, 416, 316);
+    B2031.Terrain.bake(g.scene, st);
     // Dead cars (4): rusted hulks with shaded bodies and glass.
     this._car(g, 180, 175, 0x5a5a6a, -0.06);
     this._car(g, 1085, 165, 0x4a4a58, 0.05);
@@ -58,13 +42,6 @@ B2031.World = {
     for (let i = 1; i < 5; i++) g.lineBetween(600 + i * 34, 84, 600 + i * 34, 138);
     g.lineBetween(600, 111, 770, 111);
     g.fillStyle(0x1c2b33, 1);
-    // Rubble piles and cracked slabs for texture.
-    for (let i = 0; i < 14; i++) {
-      const x = rng.range(40, C.W - 40), y = rng.range(40, C.H - 40);
-      A.volCircle(g, x, y, rng.range(4, 12), 0x2b2f3d);
-    }
-    g.lineStyle(2, 0x000000, 0.6);
-    g.lineBetween(500, 600, 560, 640); g.lineBetween(560, 640, 520, 680);
     // Street lamps: dead, leaning, one flickering amber bulb.
     this._lamp(g, 470, 300); this._lamp(g, 810, 300); this._lamp(g, 470, 530); this._lamp(g, 810, 530);
   },
@@ -110,7 +87,7 @@ B2031.World = {
     this._drawBuildings(g, st, time);
     B2031.Enemies.drawAll(g, st, time);
     B2031.Player.draw(g, st, time);
-    B2031.Particles.draw(g, st);
+    B2031.Particles.draw(g, st, time);
     this._drawFloaters(g, st);
     this._drawHalluc(g, st, time);
     if (st.tracer) {
@@ -122,6 +99,9 @@ B2031.World = {
   _drawLoot: function (g, st, time) {
     for (const l of st.loot) {
       const bobY = Math.sin(l.bob) * 3;
+      // v2.0: the pickup floats, but its shadow stays on the ground —
+      // that gap is what sells the diorama height.
+      B2031.Iso.castShadow(g, l.x, l.y + 12, 12, 4, 0.35);
       // Glow ring so pickups read at a glance, even in the dark.
       g.lineStyle(2, 0xffd166, 0.7 + 0.3 * Math.sin(time * 4 + l.bob));
       g.strokeCircle(l.x, l.y + bobY, 16);

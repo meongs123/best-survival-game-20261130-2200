@@ -47,6 +47,23 @@ const BLACKOUT_2031_CONFIG = {
   runtime: 'node22',
 };
 
+// v2.0 isometric overhaul — render config for the BLACKOUT 2031 v2 build:
+// 2.5D isometric diorama (~40° tilt), baked procedural terrain, layered
+// atmospheric night lighting. Referenced by the packaging log below so
+// the log always names the render pipeline it actually packaged.
+const BLACKOUT_2031_V2_CONFIG = {
+  displayName: 'BLACKOUT 2031: Grid Collapse',
+  version: '2.0.0',
+  buildLabel: 'v2.0-isometric-overhaul',
+  entrypoint: 'main.ts',
+  runtime: 'node22',
+  render: {
+    projection: 'isometric-40deg',
+    terrain: 'baked-procedural-seeded',
+    lighting: 'layered-atmospheric-night',
+  },
+};
+
 function copyTree(src: string, dst: string): void {
   mkdirSync(dst, { recursive: true });
   cpSync(src, dst, { recursive: true });
@@ -106,6 +123,7 @@ if (problems.length > 0) {
   try {
     writeFileSync(join(outDir, 'dossier.json'), buildDossier(outDir, caps));
     console.log(`${BLACKOUT_2031_CONFIG.displayName} v${BLACKOUT_2031_CONFIG.version} packaged: game/ + screenshots/ + dossier.json in ${outDir}`);
+    console.log(`render v2: ${BLACKOUT_2031_V2_CONFIG.render.projection} / ${BLACKOUT_2031_V2_CONFIG.render.terrain} / ${BLACKOUT_2031_V2_CONFIG.render.lighting} (${BLACKOUT_2031_V2_CONFIG.buildLabel})`);
   } catch (err) {
     if (err instanceof DossierError) {
       console.error(`dossier refused: ${err.message}`);

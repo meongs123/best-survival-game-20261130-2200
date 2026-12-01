@@ -32,6 +32,9 @@ B2031.Sprites = {
     const legW = female ? 7 : 9;
     g.save();
     g.translateCanvas(x, y); g.scaleCanvas(o.scale || 1, o.scale || 1); g.translateCanvas(-x, -y);
+    // v2.0: directional drop shadow to the south-east (light from the
+    // north-west), then the soft contact shadow under the feet.
+    B2031.Iso.castShadow(g, x, y + 24, 24, 6.5, 0.4);
     // Soft contact shadow (layered, darkest at the feet).
     A.contactShadow(g, x, y + 24, 24, 6.5, 0.5);
     // Legs: shaded cargo trousers — lit outer edge, dark inner seam,
@@ -208,6 +211,8 @@ B2031.Sprites = {
     const dir = x < 640 ? 1 : -1; // head faces the player side
     g.save();
     g.translateCanvas(x, y); g.scaleCanvas(o.scale || 1, o.scale || 1); g.translateCanvas(-x, -y);
+    // v2.0: directional drop shadow to the south-east, then contact shadow.
+    B2031.Iso.castShadow(g, x, y + 12, 34, 6, 0.4);
     A.contactShadow(g, x, y + 12, 34, 6, 0.5);
     // Body: low slate silhouette with a hunched, arched back — lit spine,
     // shaded belly, fur flecks.
