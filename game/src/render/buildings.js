@@ -38,10 +38,10 @@ B2031.Buildings = {
     } else {
       // Walls: shaded planks + door + lit windows; Lv.3 adds roof + lamp.
       A.volRectSq(g, b.x - 78, b.y - 40, 156, 92, 0x4a5068);
+      // G7: one plank-line set, not two (the pale set was a second
+      // antialiased line per plank for no extra read at night).
       g.lineStyle(1, A.tone(0x4a5068, -0.4), 0.6);
       for (let px = b.x - 52; px < b.x + 78; px += 26) g.lineBetween(px, b.y - 40, px, b.y + 52);
-      g.lineStyle(1, A.tone(0x4a5068, 0.35), 0.5);
-      for (let px = b.x - 65; px < b.x + 78; px += 26) g.lineBetween(px, b.y - 40, px, b.y + 52);
       // FIX v1.2.1 (Red Team K2): right side wall — dark plank face
       // offset up-right, so the shelter reads 3/4, not flat-front.
       g.fillStyle(A.tone(0x4a5068, -0.45), 1);
@@ -54,13 +54,15 @@ B2031.Buildings = {
       A.sep(g, 0.5);
       g.lineBetween(b.x + 78, b.y - 40, b.x + 88, b.y - 50);
       g.lineBetween(b.x + 88, b.y - 50, b.x + 88, b.y + 42);
-      // Door: dark recessed slab with a lit top edge + handle.
-      A.volRectSq(g, b.x - 16, b.y + 8, 32, 44, 0x1c1f2b);
+      // Door: dark recessed slab with a lit top edge + handle. G7: flat
+      // slab + flat handle (was volRectSq + volCircle, 8 shapes).
+      g.fillStyle(0x1c1f2b, 1); g.fillRect(b.x - 16, b.y + 8, 32, 44);
       g.fillStyle(A.tone(0x1c1f2b, 0.4), 0.8); g.fillRect(b.x - 15, b.y + 9, 30, 3);
-      A.volCircle(g, b.x + 10, b.y + 30, 2.5, 0xc9a227);
-      // Windows: warm glass with frames + mullions.
+      g.fillStyle(0xc9a227, 1); g.fillCircle(b.x + 10, b.y + 30, 2.5);
+      // Windows: warm glass with frames + mullions. G7: flat glass
+      // (was volRectSq per window).
       for (const wx of [b.x - 60, b.x + 38]) {
-        A.volRectSq(g, wx, b.y - 24, 22, 18, 0xffd166);
+        g.fillStyle(0xffd166, 1); g.fillRect(wx, b.y - 24, 22, 18);
         g.fillStyle(0x8a5a10, 0.5); g.fillRect(wx + 10, b.y - 24, 2, 18);
         g.fillStyle(0x8a5a10, 0.5); g.fillRect(wx, b.y - 16, 22, 2);
       }
@@ -91,8 +93,8 @@ B2031.Buildings = {
         g.fillStyle(0xffd166, 0.25); g.fillCircle(b.x, b.y - 88, 10);
       }
     }
-    // Status lamp: green = shelter standing.
-    A.volCircle(g, b.x + 66, b.y - 30, 5, 0x2ec4b6);
+    // Status lamp: green = shelter standing. G7: flat dot (was volCircle).
+    g.fillStyle(0x2ec4b6, 1); g.fillCircle(b.x + 66, b.y - 30, 5);
   },
 
   _campfire: function (g, b, time) {
@@ -100,14 +102,19 @@ B2031.Buildings = {
     const flick = 1 + 0.18 * Math.sin(time * 9 + b.x);
     B2031.Iso.castShadow(g, b.x, b.y + 16, 30, 7, 0.4);
     A.contactShadow(g, b.x, b.y + 16, 30, 7, 0.5);
-    // Stone ring: shaded domes, lit tops.
+    // Stone ring: flat stones with a lit top dot. G7: was volCircle
+    // (4 layered shapes per stone) — at r=6 under firelight the flat
+    // stone + dot reads the same for half the edges.
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2;
-      A.volCircle(g, b.x + Math.cos(a) * 22, b.y + Math.sin(a) * 12, 6, 0x6a6f82);
+      const sx = b.x + Math.cos(a) * 22, sy = b.y + Math.sin(a) * 12;
+      g.fillStyle(0x6a6f82, 1); g.fillCircle(sx, sy, 6);
+      g.fillStyle(A.tone(0x6a6f82, 0.45), 0.8); g.fillCircle(sx - 2, sy - 2, 2.5);
     }
-    // Logs: bark-shaded bars with lit tops.
-    A.bar(g, b.x - 14, b.y + 8, b.x + 14, b.y - 6, 6, 0x6a4423);
-    A.bar(g, b.x + 14, b.y + 8, b.x - 14, b.y - 6, 6, 0x6a4423);
+    // Logs: flat bark bars. G7: thick strokes (was A.bar, 3 triangles each).
+    g.lineStyle(6, 0x6a4423, 1);
+    g.lineBetween(b.x - 14, b.y + 8, b.x + 14, b.y - 6);
+    g.lineBetween(b.x + 14, b.y + 8, b.x - 14, b.y - 6);
     g.lineStyle(1, 0x3a2410, 0.7);
     g.lineBetween(b.x - 12, b.y + 6, b.x + 12, b.y - 4);
     if (b.lit) {
@@ -161,10 +168,8 @@ B2031.Buildings = {
     g.lineBetween(b.x - 46, b.y - 2, b.x + 46, b.y - 2);
     g.lineBetween(b.x - 15, b.y - 48, b.x - 15, b.y - 2);
     g.lineBetween(b.x + 15, b.y - 48, b.x + 15, b.y - 2);
-    // Diagonal sheen across the glass.
-    g.fillStyle(0xffffff, 0.12);
-    g.fillTriangle(b.x - 30, b.y - 48, b.x - 10, b.y - 48, b.x - 34, b.y - 2);
-    g.fillTriangle(b.x - 10, b.y - 48, b.x + 6, b.y - 48, b.x - 18, b.y - 2);
+    // G7: the diagonal glass sheen (2 pale triangles, alpha 0.12) is
+    // dropped — invisible under the night overlay, two edges saved.
     A.sep(g, 0.5); g.strokeRect(b.x - 46, b.y - 48, 92, 46);
     // Charge LED: big, bright cyan, with a halo — visible across the map.
     const pulse = 0.75 + 0.25 * Math.sin(time * 2);
@@ -186,18 +191,17 @@ B2031.Buildings = {
     A.bar(g, b.x, b.y + 20, b.x, b.y - 64, 7, 0x2b2f3d);
     g.lineStyle(1, 0x565e78, 0.6); g.lineBetween(b.x - 2, b.y + 18, b.x - 2, b.y - 62);
     // Dish: shaded bowl facing up-right — lit rim, dark bowl, cyan hub.
+    // G7: two ellipses (was three — the middle bowl tone is dropped).
     g.fillStyle(A.tone(0xc8ccd4, 0.3), 1); g.fillEllipse(b.x + 6, b.y - 58, 40, 26);
-    g.fillStyle(0x8a8f9e, 1); g.fillEllipse(b.x + 6, b.y - 56, 34, 20);
     g.fillStyle(0x565e78, 1); g.fillEllipse(b.x + 8, b.y - 55, 24, 12);
     A.sep(g, 0.5); g.strokeEllipse(b.x + 6, b.y - 58, 40, 26);
     g.lineStyle(2.5, 0x2ec4b6, 1); g.strokeEllipse(b.x + 6, b.y - 58, 34, 20);
     A.volCircle(g, b.x + 6, b.y - 58, 5, 0x2ec4b6);
-    // Signal arcs above the dish — the "transmitting" tell.
+    // Signal arc above the dish — the "transmitting" tell. G7: one arc,
+    // not two (the fainter outer arc was a second antialiased curve).
     const arcA = 0.5 + 0.4 * Math.sin(time * 4);
     g.lineStyle(3, 0x2ec4b6, arcA);
     g.beginPath(); g.arc(b.x + 6, b.y - 58, 30, -Math.PI * 0.85, -Math.PI * 0.15, false); g.strokePath();
-    g.lineStyle(2, 0x7ff5e6, arcA * 0.8);
-    g.beginPath(); g.arc(b.x + 6, b.y - 58, 42, -Math.PI * 0.85, -Math.PI * 0.15, false); g.strokePath();
     // Beacon light: big red blink on top of the mast + halo.
     const blink = Math.sin(time * 4) > 0;
     g.fillStyle(0xe71d36, blink ? 0.4 : 0.15); g.fillCircle(b.x, b.y - 84, 12);
@@ -214,16 +218,21 @@ B2031.Buildings = {
     const frac = Math.max(0, b.hp / b.maxHp);
     B2031.Iso.castShadow(g, b.x, b.y + 14, 30, 5, 0.4);
     A.contactShadow(g, b.x, b.y + 14, 30, 5, 0.5);
-    // Crossed planks: shaded timber bars with grain + nail heads.
-    A.bar(g, b.x - 24, b.y - 12, b.x + 24, b.y + 10, 8, 0x8a6a3f);
-    A.bar(g, b.x + 24, b.y - 12, b.x - 24, b.y + 10, 8, 0x8a6a3f);
+    // Crossed planks: flat timber bars. G7: thick strokes (was A.bar,
+    // 3 triangles each) — the X silhouette + HP bar carry the read.
+    g.lineStyle(8, 0x8a6a3f, 1);
+    g.lineBetween(b.x - 24, b.y - 12, b.x + 24, b.y + 10);
+    g.lineBetween(b.x + 24, b.y - 12, b.x - 24, b.y + 10);
+    // G7: one grain line, not two.
     g.lineStyle(1, 0x5e4620, 0.7);
     g.lineBetween(b.x - 20, b.y - 9, b.x + 20, b.y + 8);
-    g.lineBetween(b.x + 20, b.y - 9, b.x - 20, b.y + 8);
-    // Steel crossbeam + nails.
-    A.bar(g, b.x - 26, b.y + 2, b.x + 26, b.y + 2, 5, 0x6a6f82);
+    // Steel crossbeam + nails. G7: flat beam stroke (was A.bar) + flat
+    // nail heads (was volCircle each).
+    g.lineStyle(5, 0x6a6f82, 1);
+    g.lineBetween(b.x - 26, b.y + 2, b.x + 26, b.y + 2);
+    g.fillStyle(0x3a3f52, 1);
     for (const [nx, ny] of [[b.x - 22, b.y - 11], [b.x + 22, b.y - 11], [b.x - 22, b.y + 9], [b.x + 22, b.y + 9]]) {
-      A.volCircle(g, nx, ny, 2.2, 0x3a3f52);
+      g.fillCircle(nx, ny, 2.2);
     }
     A.sep(g, 0.5);
     g.strokeRect(b.x - 26, b.y - 14, 52, 28);
@@ -252,8 +261,8 @@ B2031.Buildings = {
     // Barrel toward its aim — long, dark, unmistakable.
     A.bar(g, b.x, b.y - 10, b.x + Math.cos(b.angle) * 42, b.y - 10 + Math.sin(b.angle) * 42, 8, 0x1c1f2b);
     A.volCircle(g, b.x + Math.cos(b.angle) * 42, b.y - 10 + Math.sin(b.angle) * 42, 4, 0xffd166);
-    // Status lamp: big green online lamp + halo.
+    // Status lamp: big green online lamp + halo. G7: flat core (was volCircle).
     g.fillStyle(0x2ec4b6, 0.35); g.fillCircle(b.x + 19, b.y - 20, 11);
-    A.volCircle(g, b.x + 19, b.y - 20, 6, 0x2ec4b6);
+    g.fillStyle(0x2ec4b6, 1); g.fillCircle(b.x + 19, b.y - 20, 6);
   },
 };

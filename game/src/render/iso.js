@@ -13,7 +13,10 @@
 //
 // Everything here is pure math + drawing helpers. No gameplay state, no
 // unseeded randomness: tile variation uses a position hash salted by the
-// run seed, so the same seed always bakes the same ground.
+// run seed, so the same seed always bakes the same ground. KOREKSI (1 Des,
+// Red Team A/B bot): the gameplay LOGIC is identical to v1.3, but the RNG
+// STREAM shifted — v2.0 rubble/props no longer consume the scene RNG, so
+// do NOT claim byte-identical streams.
 window.B2031 = window.B2031 || {};
 
 B2031.Iso = {
@@ -75,7 +78,8 @@ B2031.Iso = {
 
   // Deterministic 0..1 hash of integer coords + salt. Tile texture,
   // cracks and grass all key off this — no RNG stream is consumed, so
-  // gameplay randomness is byte-identical to v1.3 for the same seed.
+  // the gameplay LOGIC is identical to v1.3 for the same seed (the RNG
+  // stream itself shifted in v2.0 — see the header note above).
   hash: function (x, y, salt) {
     let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(salt | 0, 974634211)) | 0;
     h = (h ^ (h >>> 13)) | 0;
@@ -99,26 +103,26 @@ B2031.Iso = {
   },
 
   // Soft directional drop shadow for Phaser Graphics: light comes from
-  // the north-west, so every shadow falls to the south-east. Two stacked
-  // ellipses — a wide faint one and a smaller darker core — offset
-  // down-right from the footprint. Call BEFORE drawing the object itself.
+  // the north-west, so every shadow falls to the south-east. ONE wide
+  // faint ellipse, offset down-right from the footprint. G7 (1 Des):
+  // was two stacked ellipses (wide faint + smaller darker core) — the
+  // second ellipse was a second antialiased edge per shadow x ~15
+  // shadows/frame, and the contact shadow underneath already supplies
+  // the dark core. One ellipse still reads as the directional sun.
   // (x, y) = ground anchor, rx/ry = footprint half-extents, a = peak alpha.
   castShadow: function (g, x, y, rx, ry, a) {
     const peak = a === undefined ? 0.4 : a;
     const dx = rx * 0.42, dy = ry * 0.85;
-    g.fillStyle(0x000000, peak * 0.45);
+    g.fillStyle(0x000000, peak * 0.5);
     g.fillEllipse(x + dx, y + dy, rx * 2.1, ry * 2.1);
-    g.fillStyle(0x000000, peak * 0.6);
-    g.fillEllipse(x + dx, y + dy, rx * 1.5, ry * 1.5);
   },
 
-  // Same directional shadow for the 2D-canvas baker (terrain.js): a soft
-  // ellipse blurred by layering, offset south-east from the anchor.
+  // Same directional shadow for the 2D-canvas baker (terrain.js): one
+  // soft ellipse, offset south-east from the anchor. G7: was two
+  // layered ellipses; the single wide one carries the direction.
   canvasShadow: function (ctx, x, y, rx, ry, a) {
     const dx = rx * 0.45, dy = ry * 0.9;
-    ctx.fillStyle = 'rgba(0,0,0,' + (a * 0.35).toFixed(3) + ')';
+    ctx.fillStyle = 'rgba(0,0,0,' + (a * 0.4).toFixed(3) + ')';
     ctx.beginPath(); ctx.ellipse(x + dx, y + dy, rx * 1.15, ry * 1.15, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,' + (a * 0.5).toFixed(3) + ')';
-    ctx.beginPath(); ctx.ellipse(x + dx, y + dy, rx * 0.8, ry * 0.8, 0, 0, Math.PI * 2); ctx.fill();
   },
 };

@@ -41,14 +41,13 @@ B2031.Sprites = {
     // knee crease; shoes are dark boots with a lit toe cap.
     const leg = function (lx, lift) {
       const top = y + 8 + lift, h = 16 - Math.abs(walk) * 1.5;
-      A.volRectSq(g, lx, top, legW, h, pants);
-      g.fillStyle(A.tone(pants, -0.4), 0.6); g.fillRect(lx + legW - 2, top + 2, 2, h - 2);
+      // G7: flat trouser leg + knee crease (was volRectSq + inner seam).
+      g.fillStyle(pants, 1); g.fillRect(lx, top, legW, h);
       g.lineStyle(1, A.tone(pants, -0.5), 0.5);
       g.lineBetween(lx + 1, top + h * 0.55, lx + legW - 1, top + h * 0.55); // knee crease
-      // Boot: dark leather, lit toe, pale sole edge.
+      // Boot: dark leather. G7: flat (was volRectSq + lit toe rect).
       const bx = lx - 1, by = top + h - 1;
-      A.volRectSq(g, bx, by, legW + 2, 4.5, flash || 0x1a1512);
-      g.fillStyle(A.tone(0x3a2f28, 0.3), 0.8); g.fillRect(bx + 1, by, legW, 1.6);
+      g.fillStyle(flash || 0x1a1512, 1); g.fillRect(bx, by, legW + 2, 4.5);
     };
     leg(x - legW - 3, walk * 4);
     leg(x + 3, -walk * 4);
@@ -56,29 +55,23 @@ B2031.Sprites = {
     if (o.backpack) {
       const side = Math.cos(o.aim || 0) >= 0 ? -1 : 1;
       const bx = x + side * (w / 2 + 2) - 6;
-      A.volRect(g, bx, y - 12, 12, 22, 4, flash || 0x5e522f);
-      // Flap + roll: lit top, dark bottom, bedroll strap.
-      A.volRectSq(g, bx, y - 12, 12, 5, flash || 0x8a6a3f);
-      g.fillStyle(A.tone(0x8a6a3f, 0.3), 0.7); g.fillRect(bx + 1, y - 11, 10, 2);
-      g.lineStyle(1.2, 0x2b2118, 0.7); g.lineBetween(bx + 1, y + 2, bx + 11, y + 2);
-      g.fillStyle(flash || 0x3a2f28, 1); g.fillCircle(bx + 6, y + 2, 1.6);
+      // G7: flat pack + flat flap (was volRect + volRectSq + strap + roll).
+      g.fillStyle(flash || 0x5e522f, 1); g.fillRect(bx, y - 12, 12, 22);
+      g.fillStyle(flash || 0x8a6a3f, 1); g.fillRect(bx, y - 12, 12, 5);
     }
     // Torso: tactical jacket — gradient body, lit shoulder cap, dark
     // under-arm shade, fold creases, zipper, collar, pocket, belt.
     A.volRect(g, x - w / 2, y - 16, w, 28, 8, jacket);
-    // Shoulder caps (lit) + under-arm shade.
+    // Shoulder caps (lit). G7: the under-arm shade ellipses and the pale
+    // fold crest are dropped — two ellipses + a line per figure for
+    // shading nobody reads at 56 px in the dark.
     g.fillStyle(A.tone(jacket, 0.45), 0.75);
     g.fillEllipse(x - w / 2 + 5, y - 13, 10, 6);
     g.fillEllipse(x + w / 2 - 5, y - 13, 10, 6);
-    g.fillStyle(A.tone(jacket, -0.4), 0.5);
-    g.fillEllipse(x - w / 2 + 4, y + 9, 9, 5);
-    g.fillEllipse(x + w / 2 - 4, y + 9, 9, 5);
-    // Fabric folds: thin dark creases + pale crests.
+    // Fabric folds: thin dark creases.
     g.lineStyle(1, A.tone(jacket, -0.35), 0.55);
     g.beginPath(); g.moveTo(x - w / 4, y - 12); g.lineTo(x - w / 4 - 2, y + 8); g.strokePath();
     g.beginPath(); g.moveTo(x + w / 4, y - 12); g.lineTo(x + w / 4 + 2, y + 8); g.strokePath();
-    g.lineStyle(1, A.tone(jacket, 0.5), 0.5);
-    g.beginPath(); g.moveTo(x - w / 4 + 2, y - 12); g.lineTo(x - w / 4, y + 8); g.strokePath();
     // Zipper + collar + chest pocket with stitching.
     g.lineStyle(1.4, A.tone(jacket, -0.55), 0.8);
     g.lineBetween(x, y - 14, x, y + 10);
@@ -160,10 +153,7 @@ B2031.Sprites = {
     } else {
       g.fillStyle(0x11131a, 1);
       g.fillCircle(x - 4, y - 27, 1.8); g.fillCircle(x + 4, y - 27, 1.8);
-      // Brow shading + cheek warmth.
-      g.lineStyle(1, A.tone(skin, -0.3), 0.5);
-      g.lineBetween(x - 6, y - 31, x - 2, y - 31);
-      g.lineBetween(x + 2, y - 31, x + 6, y - 31);
+      // G7: the brow lines are dropped — two 1px strokes per face.
     }
     // Weapon arm toward the aim + swing arc (player) or a low carry (looter).
     if (o.weapon && o.weapon !== 'none' && o.aim !== undefined) {
@@ -219,14 +209,13 @@ B2031.Sprites = {
     A.volEllipse(g, x, y, 46, 20, body);
     // Shoulder hump: the hunch that makes it a dog, not a person.
     A.volEllipse(g, x + dir * 8, y - 10, 26, 16, body);
-    // Shaggy fur spikes along the arched back, two-tone.
+    // Shaggy fur spikes along the arched back. G7: one tone per spike
+    // (was lit + dark triangles each).
     for (let i = -2; i <= 2; i++) {
       const fx = x + i * 9 - dir * 4;
       const fy = y - 22 - Math.abs(i) * -2;
       g.fillStyle(A.tone(body, 0.25), 1);
       g.fillTriangle(fx - 4, y - 12, fx, fy, fx + 4, y - 12);
-      g.fillStyle(A.tone(body, -0.3), 0.8);
-      g.fillTriangle(fx, fy, fx + 4, y - 12, fx + 1, y - 12);
     }
     // Red rim-light along the back — the hound's tell in the dark.
     g.lineStyle(2, 0xff2a2a, 0.85);
@@ -251,10 +240,13 @@ B2031.Sprites = {
     g.fillStyle(0xffffff, 1);
     g.fillCircle(x + dir * 27, y - 11, 1.6);
     g.fillCircle(x + dir * 19, y - 11, 1.6);
-    // Legs (bent, running) + tucked tail, shaded bars.
-    A.bar(g, x - 16, y + 6, x - 16, y + 16 + run, 4.5, body);
-    A.bar(g, x + 16, y + 6, x + 16, y + 16 - run, 4.5, body);
-    A.bar(g, x - dir * 22, y - 2, x - dir * 32, y + 6 - run, 4, body);
+    // Legs (bent, running) + tucked tail. G7: flat strokes (was A.bar,
+    // 3 triangles each).
+    g.lineStyle(4.5, body, 1);
+    g.lineBetween(x - 16, y + 6, x - 16, y + 16 + run);
+    g.lineBetween(x + 16, y + 6, x + 16, y + 16 - run);
+    g.lineStyle(4, body, 1);
+    g.lineBetween(x - dir * 22, y - 2, x - dir * 32, y + 6 - run);
     g.restore();
   },
 };

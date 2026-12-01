@@ -64,16 +64,17 @@ B2031.Particles = {
     this._fogMotes(g, st, time);
   },
 
-  // Night fog motes: 22 pale dots drifting east on the wind. Positions
+  // Night fog motes: 16 pale dots drifting east on the wind. Positions
   // are pure functions of (index, time) via the position hash, so frozen
   // ?shot= frames are stable and no particle state is needed at all.
+  // G7: was 22 dots.
   _fogMotes: function (g, st, time) {
     const H = B2031.AoE.hash;
     let base = 0.03;
     if (st.phase === 'dusk') base = 0.10;
     else if (st.phase === 'night') base = 0.14;
     else if (st.phase === 'dawn') base = 0.07;
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 16; i++) {
       const h1 = H(i, 7, 3);
       const h2 = H(i, 11, 3);
       const speed = 4 + h1 * 6;

@@ -55,19 +55,20 @@ B2031.World = {
     g.fillStyle(color, 1);
     g.fillRoundedRect(-48, -18, 96, 36, 8);
     g.fillStyle(A.tone(color, 0.45), 0.8); g.fillRoundedRect(-44, -16, 88, 8, 6);
-    g.fillStyle(A.tone(color, -0.5), 0.7); g.fillRoundedRect(-44, 8, 88, 8, 6);
+    // G7: the dark flank strip is dropped (base + lit roof + outline).
     A.sep(g, 0.5); g.strokeRoundedRect(-48, -18, 96, 36, 8);
     // Cabin glass: dark blue-grey with a diagonal reflection streak.
+    // G7: the inner highlight rect is dropped.
     g.fillStyle(0x1a2230, 1);
     g.fillRoundedRect(-18, -14, 40, 28, 5);
-    g.fillStyle(0x2e3a4a, 0.8); g.fillRoundedRect(-17, -13, 38, 10, 4);
     g.lineStyle(2, 0x8ab4d8, 0.5);
     g.lineBetween(-12, 10, 8, -10);
     A.sep(g, 0.5); g.strokeRoundedRect(-18, -14, 40, 28, 5);
-    // Wheels: shaded tyres with lit hubs.
+    // Wheels: flat shaded tyres with lit hubs. G7: flat circles (was
+    // volCircle each — 8 layered shapes per wheel, 32 per car).
     for (const [wx, wy] of [[-30, -20], [30, -20], [-30, 20], [30, 20]]) {
-      A.volCircle(g, wx, wy, 9, 0x0b0d12);
-      A.volCircle(g, wx, wy, 3.5, 0x6a6f82);
+      g.fillStyle(0x0b0d12, 1); g.fillCircle(wx, wy, 9);
+      g.fillStyle(0x6a6f82, 1); g.fillCircle(wx, wy, 3.5);
     }
     g.fillStyle(0xffd166, 0.5); g.fillCircle(50, -10, 4); // one headlight, dying
     g.fillStyle(0xffd166, 0.2); g.fillCircle(50, -10, 8);
@@ -77,7 +78,8 @@ B2031.World = {
   _lamp: function (g, x, y) {
     const A = B2031.AoE;
     A.bar(g, x, y, x, y - 52, 4, 0x11131a);
-    A.volCircle(g, x, y - 54, 6, 0x1c1f2b);
+    // G7: flat lamp housing (was volCircle).
+    g.fillStyle(0x1c1f2b, 1); g.fillCircle(x, y - 54, 6);
     g.fillStyle(0xff9f1c, 0.35); g.fillCircle(x, y - 54, 3);
   },
 

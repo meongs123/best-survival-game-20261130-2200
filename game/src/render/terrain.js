@@ -18,8 +18,11 @@
 //
 // Deterministic: tile variation keys off Iso.hash (position + run-seed
 // salt), props off a dedicated bake RNG derived from st.seed. The scene
-// RNG stream is never touched, so gameplay randomness is identical to
-// v1.3 for the same seed, and the same seed always bakes the same ground.
+// RNG stream is never touched, so the gameplay LOGIC is identical to v1.3
+// for the same seed — but the RNG STREAM itself shifted: the v2.0 rubble
+// and props no longer consume the scene RNG (proven by Red Team A/B bot
+// runs), so do NOT claim byte-identical streams. The same seed always
+// bakes the same ground.
 window.B2031 = window.B2031 || {};
 
 B2031.Terrain = {
@@ -66,7 +69,10 @@ B2031.Terrain = {
   _tiles: function (ctx, Iso, salt) {
     const PAL = {
       earth: '#33291f',
-      grass: '#2c331f',
+      // G7: grass shares earth's colour. The wild-grass read survives
+      // through the tufts; the green tint was a long diagonal boundary
+      // across all four corners for ~8 KB of PNG. One fewer zone colour.
+      grass: '#33291f',
       road: '#22242e',
       plaza: '#3a3d47',
       // v2.0-size: rubble shares earth's colour — the verge keeps its
@@ -82,6 +88,16 @@ B2031.Terrain = {
         const zone = Iso.zone(gx, gy);
         Iso.diamondPath(ctx, gx, gy);
         ctx.fillStyle = PAL[zone];
+        // G7 (1 Des): fill THREE times. One antialiased fill leaves every
+        // shared diamond edge at ~75% alpha over the transparent canvas
+        // — a 1px dark grid over ~40k edge pixels that costs ~40 KB of
+        // PNG per screenshot for an outline the v2.0-size pass already
+        // decided the diorama does not need. Three fills top the shared
+        // edges up to ~98% alpha, so the grid all but vanishes (the zone
+        // shapes, joints and cracks still carry the read). The outer
+        // diorama rim stays a clean single-fill edge.
+        ctx.fill();
+        ctx.fill();
         ctx.fill();
         // v2.0-size: NO per-tile stroke — 961 stroked diamonds cost
         // ~100 KB of PNG per screenshot and push the cover over the
@@ -94,6 +110,11 @@ B2031.Terrain = {
 
   // One tile's texture: cracks, grass tufts, pebbles, slab joints.
   // All positions key off the position hash, so the detail never flickers.
+  // G7 (1 Des): densities cut ~40% across every zone. High-frequency
+  // speckle is the PNG filter's enemy: each crack/tuft/pebble is a small
+  // antialiased shape whose edges defeat row filtering, and under the
+  // night glow the lifted texture costs double. The zones, roads, joints
+  // and props still carry the diorama — the speckle was garnish.
   _tileDetail: function (ctx, Iso, gx, gy, zone, salt) {
     const c = Iso.project(gx + 0.5, gy + 0.5);
     const h1 = Iso.hash(gx, gy, salt + 11);
@@ -107,28 +128,28 @@ B2031.Terrain = {
       if (h1 < 0.5) { const a = Iso.project(gx, gy + 0.5), b = Iso.project(gx + 1, gy + 0.5); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
       else { const a = Iso.project(gx + 0.5, gy), b = Iso.project(gx + 0.5, gy + 1); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
       ctx.stroke();
-      if (h2 < 0.15) this._crack(ctx, c.x, c.y, h3, 14);
-      return;
-    }
-    if (zone === 'grass') {
-      if (h1 < 0.18) this._tuft(ctx, c.x, c.y, h2, h3);
-      if (h2 < 0.06) this._pebbles(ctx, c.x, c.y, h3, 2);
-      return;
-    }
-    if (zone === 'rubble') {
-      if (h1 < 0.20) this._chunk(ctx, c.x, c.y, h2, h3);
       if (h2 < 0.08) this._crack(ctx, c.x, c.y, h3, 12);
       return;
     }
+    if (zone === 'grass') {
+      if (h1 < 0.10) this._tuft(ctx, c.x, c.y, h2, h3);
+      if (h2 < 0.03) this._pebbles(ctx, c.x, c.y, h3, 1);
+      return;
+    }
+    if (zone === 'rubble') {
+      if (h1 < 0.08) this._chunk(ctx, c.x, c.y, h2, h3);
+      if (h2 < 0.04) this._crack(ctx, c.x, c.y, h3, 11);
+      return;
+    }
     if (zone === 'road') {
-      if (h1 < 0.08) this._crack(ctx, c.x, c.y, h3, 16);
-      if (h2 < 0.05) this._patch(ctx, c.x, c.y, h3);
+      if (h1 < 0.04) this._crack(ctx, c.x, c.y, h3, 14);
+      if (h2 < 0.02) this._patch(ctx, c.x, c.y, h3);
       return;
     }
     // earth: cracked ground, occasional pebbles and dry tufts.
-    if (h1 < 0.12) this._crack(ctx, c.x, c.y, h3, 18);
-    else if (h1 < 0.30) this._tuft(ctx, c.x, c.y, h2, h3);
-    if (h2 < 0.06) this._pebbles(ctx, c.x, c.y, h3, 2);
+    if (h1 < 0.06) this._crack(ctx, c.x, c.y, h3, 16);
+    else if (h1 < 0.18) this._tuft(ctx, c.x, c.y, h2, h3);
+    if (h2 < 0.03) this._pebbles(ctx, c.x, c.y, h3, 1);
   },
 
   // Jagged dark crack: 3 segments, seeded by the hash values.
@@ -147,14 +168,16 @@ B2031.Terrain = {
     ctx.stroke();
   },
 
-  // Wild grass tuft: 4 thin strokes fanning up from one root.
+  // Wild grass tuft: 3 thin strokes fanning up from one root, one
+  // colour. G7: was 4 strokes in 3 cycling greens — the colour cycling
+  // bought nothing at night and each extra stroke is an antialiased
+  // edge the PNG has to encode.
   _tuft: function (ctx, x, y, h2, h3) {
-    const cols = ['#4a5a2a', '#55663a', '#3f4d24'];
+    ctx.strokeStyle = '#4a5a2a';
     ctx.lineWidth = 1.3;
-    for (let i = 0; i < 4; i++) {
-      const lean = -0.9 + i * 0.6 + (h2 - 0.5) * 0.5;
+    for (let i = 0; i < 3; i++) {
+      const lean = -0.9 + i * 0.9 + (h2 - 0.5) * 0.5;
       const len = 7 + h3 * 7 + (i % 2) * 3;
-      ctx.strokeStyle = cols[(i + Math.floor(h3 * 3)) % 3];
       ctx.beginPath();
       ctx.moveTo(x, y + 2);
       ctx.lineTo(x + lean * 4, y + 2 - len);
@@ -172,7 +195,8 @@ B2031.Terrain = {
     }
   },
 
-  // One angular concrete chunk on a rubble tile.
+  // One angular concrete chunk on a rubble tile. G7: the pale top
+  // highlight rect is dropped — one flat shape reads the same at night.
   _chunk: function (ctx, x, y, h2, h3) {
     const s = 5 + h2 * 6;
     const a = h3 * Math.PI * 2;
@@ -183,11 +207,10 @@ B2031.Terrain = {
     ctx.lineTo(x + Math.cos(a + 4.2) * s, y + Math.sin(a + 4.2) * s * 0.7);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = 'rgba(200,200,210,0.25)';
-    ctx.fillRect(x - s * 0.3, y - s * 0.35, s * 0.5, 1.6);
   },
 
-  // Faded tar patch on a road tile (a repair that never held).
+  // Faded tar patch on a road tile (a repair that never held). G7: the
+  // outline stroke is dropped — the flat dark shape is the patch.
   _patch: function (ctx, x, y, h) {
     ctx.fillStyle = 'rgba(10,10,14,0.35)';
     ctx.beginPath();
@@ -198,9 +221,6 @@ B2031.Terrain = {
     ctx.lineTo(x - 12, y + 6);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
   },
 
   // ---- roads: tyre wear + faded edges, along the two iso bands -------
@@ -296,11 +316,12 @@ B2031.Terrain = {
     ctx.strokeStyle = '#4a3421';
     ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(x - 3, y - 4); ctx.lineTo(topX - 1, topY + 2); ctx.stroke();
-    // Bare branches: 4 strokes from the upper trunk.
+    // Bare branches: 3 strokes from the upper trunk. G7: was 4 — the
+    // fourth branch added an antialiased edge for no silhouette gain.
     ctx.strokeStyle = '#1c130c';
     ctx.lineWidth = 2;
     const dirs = [[-1, -0.7], [-0.4, -1], [0.5, -0.9], [1, -0.5]];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       const bx = topX + dirs[i][0] * 4, by = topY + 14 - i * 4;
       const len = 13 + rng.range(0, 9);
       ctx.beginPath();
@@ -324,13 +345,16 @@ B2031.Terrain = {
     ctx.lineTo(x + dx * step * n + 20, y + dy * step * n + 13);
     ctx.lineTo(x + 20, y + 13);
     ctx.closePath(); ctx.fill();
-    const woods = ['#6a4a28', '#5a3d20', '#75552e'];
+    const woods = ['#6a4a28', '#5a3d20'];
     for (let i = 0; i < n; i++) {
       const px = x + dx * step * i, py = y + dy * step * i;
       const lean = rng.range(-4, 4);
       const h = 30 + rng.range(0, 8);
       const w = 7;
-      ctx.fillStyle = woods[i % 3];
+      // G7: no per-plank outline stroke and no nail head — 7 planks x 2
+      // extra shapes was pure edge entropy; the plank shapes, lit west
+      // edges and cross rail carry the fence.
+      ctx.fillStyle = woods[i % 2];
       ctx.beginPath();
       ctx.moveTo(px - w / 2, py);
       ctx.lineTo(px - w / 2, py - h + 5);
@@ -338,14 +362,10 @@ B2031.Terrain = {
       ctx.lineTo(px + w / 2, py - h + 5);
       ctx.lineTo(px + w / 2, py);
       ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.4)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      // Lit west edge + nail head.
+      // Lit west edge.
       ctx.strokeStyle = 'rgba(220,190,140,0.35)';
+      ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(px - w / 2 + 1, py - 2); ctx.lineTo(px - w / 2 + 1, py - h + 6); ctx.stroke();
-      ctx.fillStyle = 'rgba(20,14,8,0.8)';
-      ctx.fillRect(px - 1, py - h + 8, 2, 2);
     }
     // Cross rail binding the planks.
     ctx.strokeStyle = '#4a3018';
@@ -355,23 +375,22 @@ B2031.Terrain = {
     ctx.stroke();
   },
 
-  // Rubble pile: a cluster of grey angular slabs + soft shadow.
+  // Rubble pile: a cluster of grey angular slabs + soft shadow. G7:
+  // two slab colours, no per-slab highlight rect.
   _rubblePile: function (ctx, x, y, rng) {
     B2031.Iso.canvasShadow(ctx, x, y + 2, 22, 6, 0.45);
-    const cols = ['#3a3d47', '#2c2f38', '#454850', '#33363e'];
+    const cols = ['#3a3d47', '#2c2f38'];
     const n = 4 + rng.int(0, 2);
     for (let i = 0; i < n; i++) {
       const px = x + rng.range(-16, 16), py = y + rng.range(-6, 6);
       const s = 6 + rng.range(0, 8);
       const a = rng.range(0, Math.PI * 2);
-      ctx.fillStyle = cols[i % 4];
+      ctx.fillStyle = cols[i % 2];
       ctx.beginPath();
       ctx.moveTo(px + Math.cos(a) * s, py + Math.sin(a) * s * 0.6);
       ctx.lineTo(px + Math.cos(a + 2.1) * s, py + Math.sin(a + 2.1) * s * 0.6);
       ctx.lineTo(px + Math.cos(a + 4.2) * s, py + Math.sin(a + 4.2) * s * 0.6);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = 'rgba(200,200,210,0.22)';
-      ctx.fillRect(px - s * 0.3, py - s * 0.3, s * 0.5, 1.5);
     }
   },
 };

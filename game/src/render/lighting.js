@@ -36,7 +36,11 @@ B2031.Lighting = {
       const ctx = cv.getContext('2d');
       const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
       g.addColorStop(0, 'rgba(255,255,255,1)');
-      g.addColorStop(0.45, 'rgba(255,255,255,0.5)');
+      // G7: steeper falloff (0.4 at 0.35, was 0.5 at 0.45). A softer
+      // texture measured +4 KB — it holds mid-tones over a wider area
+      // and lifts more terrain into high-entropy values. Steeper keeps
+      // the pool tight around the light and falls off fast.
+      g.addColorStop(0.35, 'rgba(255,255,255,0.4)');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 256, 256);
@@ -72,6 +76,9 @@ B2031.Lighting = {
 
   // How dark the overlay is per phase (0 = full daylight, 1 = pitch black).
   // v2.0: night drops 0.84 -> 0.62 — foggy violet, figures still read.
+  // G7 NOTE (1 Des): dusk was tried at 0.43 and REVERTED — the deeper
+  // dusk purple measurably COST +~10 KB on the base shot (more saturated
+  // purple mixed into the terrain = more distinct mid-tone colours).
   darkness: function (st) {
     const surge = st.flags.surge;
     switch (st.phase) {
@@ -113,9 +120,15 @@ B2031.Lighting = {
 
     // Collect this frame's lights: [x, y, radiusPx, tint, alpha].
     // Layered where it matters: campfires push a wide faint halo AND a
-    // bright core, so the falloff is soft. The halo is kept tight
-    // (x1.5, not x1.9): a halo disc's PNG cost grows with its area, and
-    // the radial texture already falls off on its own. Beacon / turret /
+    // bright core, so the falloff is soft. G7+K2 (1 Des): the halo is
+    // kept TIGHT (x1.2, not x1.5) and faint (0.20, not 0.30). The old
+    // x1.5 halos stacked into one white-hot blob over the whole base
+    // (centre luminance 86.7, turret point 231 — the turret body and
+    // barrel were invisible in the cover, only the cone/tracer/-22
+    // proved the turret existed). A tighter halo still reads as fire
+    // light, leaves the turret body readable, and shrinks the glow area
+    // that lifts terrain texture into high-entropy mid-tones (every
+    // glow disc over textured ground costs PNG bytes). Beacon / turret /
     // torch get ONE disc each (a second halo disc per light is pure PNG
     // cost for no visible gain). Alphas stay low: ADD glows saturate to
     // white where they overlap, so a campfire next to the shelter must
@@ -123,30 +136,33 @@ B2031.Lighting = {
     const lights = [];
     const night = B2031.Clock.isNight(st) || st.phase === 'dusk';
     const dayDim = night ? 1 : 0.45; // fires glow softer in daylight
-    function halo(x, y, r, tint, a) { lights.push([x, y, r * 1.5, tint, a * 0.3]); lights.push([x, y, r, tint, a]); }
+    function halo(x, y, r, tint, a) { lights.push([x, y, r * 1.15, tint, a * 0.19]); lights.push([x, y, r, tint, a]); }
     for (const b of st.buildings) {
       if (b.kind === 'campfire' && b.lit) {
-        const r = C.BUILD.campfire.lightM * C.PX_PER_M * 0.7 * (1 + 0.07 * Math.sin(time * 9 + b.x * 0.13));
-        halo(b.x, b.y, r, B2031.Iso.LIGHT.warmCore, 0.5 * dayDim);
+        const r = C.BUILD.campfire.lightM * C.PX_PER_M * 0.44 * (1 + 0.07 * Math.sin(time * 9 + b.x * 0.13));
+        halo(b.x, b.y, r, B2031.Iso.LIGHT.warmCore, 0.36 * dayDim);
       }
-      if (b.kind === 'shelter' && b.level >= 2) lights.push([b.x, b.y, 110, 0xffd166, 0.30 * dayDim]);
-      if (b.kind === 'shelter' && b.level >= 3) lights.push([b.x, b.y, 150, 0xffd166, 0.35 * dayDim]);
-      if (b.kind === 'solar') lights.push([b.x, b.y, 56, 0x2ec4b6, 0.32 * dayDim]);
-      if (b.kind === 'beacon') lights.push([b.x, b.y, 84, 0x2ec4b6, 0.4 * dayDim]);
-      if (b.kind === 'turret') lights.push([b.x, b.y, 68, 0xffd166, 0.42 * dayDim]);
+      if (b.kind === 'shelter' && b.level >= 2) lights.push([b.x, b.y, 80, 0xffd166, 0.25 * dayDim]);
+      if (b.kind === 'shelter' && b.level >= 3) lights.push([b.x, b.y, 120, 0xffd166, 0.28 * dayDim]);
+      if (b.kind === 'solar') lights.push([b.x, b.y, 50, 0x2ec4b6, 0.28 * dayDim]);
+      if (b.kind === 'beacon') lights.push([b.x, b.y, 76, 0x2ec4b6, 0.34 * dayDim]);
+      // K2: the turret's own glow was the single biggest washout at its
+      // body (gradient 1.0 at the disc centre x alpha 0.42). 0.10 leaves
+      // a warm pool around the machine without white-ing out its body.
+      if (b.kind === 'turret') lights.push([b.x, b.y, 48, 0xffd166, 0.10 * dayDim]);
     }
     const p = st.player;
-    if (night) lights.push([p.x, p.y, 52, 0xffffff, 0.22]);
+    if (night) lights.push([p.x, p.y, 48, 0xffffff, 0.20]);
     if (night || p.torchT > 0) {
       const flick = st.flags.surge ? (Math.sin(time * 23) > 0.2 ? 1 : 0.35) : 1;
       const reach = 4 * C.PX_PER_M * flick;
       for (let i = 1; i <= 3; i++) {
         const d = (reach * i) / 3;
-        const r = 34 + i * 26;
-        lights.push([p.x + Math.cos(p.aim) * d, p.y + Math.sin(p.aim) * d, r, 0xfff2cc, 0.38]);
+        const r = 26 + i * 18;
+        lights.push([p.x + Math.cos(p.aim) * d, p.y + Math.sin(p.aim) * d, r, 0xfff2cc, 0.18]);
       }
     }
-    if (p.torchT > 0) lights.push([p.x, p.y, 132, 0xff9f1c, 0.5]);
+    if (p.torchT > 0) lights.push([p.x, p.y, 116, 0xff9f1c, 0.42]);
 
     for (let i = 0; i < L.glows.length; i++) {
       const img = L.glows[i];
@@ -170,7 +186,7 @@ B2031.Lighting = {
     const L = scene.lighting;
     let base = 0.03;
     if (st.phase === 'dusk') base = 0.07;
-    else if (st.phase === 'night') base = 0.10;
+    else if (st.phase === 'night') base = 0.08; // G7: was 0.10
     else if (st.phase === 'dawn') base = 0.06;
     if (st.flags.rain) base += 0.04;
     for (let i = 0; i < L.fogs.length; i++) {
